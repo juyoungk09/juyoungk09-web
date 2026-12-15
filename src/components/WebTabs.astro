@@ -1,10 +1,10 @@
 ---
 /**
- * 웹 서비스: 브라우저 탭처럼 하나씩 넘겨 보는 영역.
- * - kind: web 인 프로젝트가 탭이 됩니다. cover 이미지가 있으면 화면을, 없으면 소개 글을 크게 보여 줍니다.
- * - 준비 중인 웹 작품(planned, place: web)은 마지막 탭에 "준비 중"으로 붙습니다.
- * - 주소창을 누르면 상세 페이지로 갑니다.
- * 스크립트가 없으면 모든 탭 내용이 차례로 펼쳐져 보입니다.
+ * 웹 서비스: 왼쪽(휴대폰에서는 위)의 큰 목록에서 고르면 오른쪽 창의 화면이 바뀝니다.
+ * - kind: web 인 프로젝트가 목록에 들어갑니다. cover 이미지가 있으면 화면을, 없으면 이름을 크게 보여 줍니다.
+ * - 준비 중인 웹 작품(planned, place: web)은 목록 끝에 "준비 중"으로 붙습니다.
+ * - 창의 주소줄을 누르면 상세 페이지로 갑니다.
+ * 스크립트가 없으면 모든 내용이 차례로 펼쳐져 보입니다.
  */
 import { Image } from 'astro:assets';
 import Todo from './Todo.astro';
@@ -45,172 +45,272 @@ const tabs: Tab[] = [
 ];
 ---
 
-<section aria-labelledby="web-title" class="container-page py-16 sm:py-24">
-  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-    <h2 id="web-title" class="text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">웹 서비스</h2>
-    <p class="text-[0.9rem] text-muted">탭을 눌러 넘겨 보세요. 주소를 누르면 자세한 설명으로 갑니다.</p>
-  </div>
+<section aria-labelledby="web-title" class="container-page py-20 sm:py-28">
+  <div class="layout" data-tabs>
+    <div class="side">
+      <h2 id="web-title" class="text-[1.75rem] font-bold tracking-[-0.02em] sm:text-[2rem]">웹 서비스</h2>
+      <p class="mt-2 text-[0.95rem] text-muted">고르면 화면이 바뀝니다.</p>
 
-  <div class="browser" data-tabs>
-    <div class="tabstrip" role="tablist" aria-label="웹 서비스">
+      <div class="list" role="tablist" aria-label="웹 서비스" aria-orientation="vertical">
+        {
+          tabs.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${t.key}`}
+              aria-controls={`panel-${t.key}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              class="item"
+            >
+              <span class="item-title">
+                {t.title}
+                {t.planned && <span class="item-note">준비 중</span>}
+              </span>
+              <span class="item-summary">{t.summary.startsWith('TODO') ? '' : t.summary}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="panels">
       {
-        tabs.map((t, i) => (
-          <button
-            type="button"
-            role="tab"
-            id={`tab-${t.key}`}
-            aria-controls={`panel-${t.key}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            tabindex={i === 0 ? 0 : -1}
-            class="tab"
-          >
-            <span class="truncate">{t.title}</span>
-            {t.planned && <span class="tab-note">준비 중</span>}
-          </button>
+        tabs.map((t) => (
+          <div role="tabpanel" id={`panel-${t.key}`} aria-labelledby={`tab-${t.key}`} class="panel" data-panel>
+            <div class="window">
+              <div class="addressbar">
+                {t.href ? (
+                  <a href={t.href} class="address">
+                    <span class="text-muted">projects/</span>
+                    {t.key}
+                    <span class="sr-only">, 자세히 보기</span>
+                  </a>
+                ) : (
+                  <span class="address text-muted">아직 주소가 없습니다</span>
+                )}
+              </div>
+              <div class="viewport">
+                {t.cover ? (
+                  <a href={t.href} tabindex="-1" aria-hidden="true">
+                    <Image
+                      src={t.cover}
+                      alt=""
+                      widths={[640, 960, 1440]}
+                      sizes="(min-width: 1024px) 46rem, 100vw"
+                      loading="lazy"
+                      class="block w-full"
+                    />
+                  </a>
+                ) : (
+                  <div class="blank">
+                    <p class="blank-title">{t.title}</p>
+                    <p class="blank-text">
+                      {t.planned ? '만드는 중입니다. 완성되면 화면을 올리겠습니다.' : '화면을 정리하고 있습니다.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div class="caption">
+              <div class="min-w-0">
+                <h3 class="text-[1.125rem] font-semibold">
+                  {t.href ? (
+                    <a href={t.href} class="underline decoration-line underline-offset-4 hover:decoration-accent">
+                      {t.title}
+                    </a>
+                  ) : (
+                    t.title
+                  )}
+                  {/* 초안 표시는 상태 표시라 그대로 둡니다. unslop-anything-ignore accent-word */}
+                  {t.draft && <span class="ml-2 text-[0.8rem] font-normal text-todo">초안</span>}
+                </h3>
+                <p class="mt-1 text-muted">
+                  <Todo value={t.summary} />
+                </p>
+                {t.cover && t.coverAlt && <p class="sr-only">화면: {t.coverAlt}</p>}
+              </div>
+              <dl class="facts">
+                <div>
+                  <dt>기술</dt>
+                  <dd>{t.tech}</dd>
+                </div>
+                {t.role && (
+                  <div>
+                    <dt>역할</dt>
+                    <dd>
+                      <Todo value={t.role} />
+                    </dd>
+                  </div>
+                )}
+                {t.period && (
+                  <div>
+                    <dt>기간</dt>
+                    <dd>
+                      <Todo value={t.period} />
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </div>
         ))
       }
     </div>
-
-    {
-      tabs.map((t) => (
-        <div role="tabpanel" id={`panel-${t.key}`} aria-labelledby={`tab-${t.key}`} class="panel" data-panel>
-          <div class="addressbar">
-            {t.href ? (
-              <a href={t.href} class="address">
-                <span class="text-muted">projects/</span>
-                {t.key}
-                <span class="sr-only">, 자세히 보기</span>
-              </a>
-            ) : (
-              <span class="address text-muted">아직 주소가 없습니다</span>
-            )}
-          </div>
-
-          <div class="viewport">
-            {t.cover ? (
-              <a href={t.href} tabindex="-1" aria-hidden="true">
-                <Image
-                  src={t.cover}
-                  alt=""
-                  widths={[640, 960, 1440]}
-                  sizes="(min-width: 960px) 57rem, 100vw"
-                  loading="lazy"
-                  class="block w-full"
-                />
-              </a>
-            ) : (
-              <div class="blank">
-                <p class="blank-title">{t.title}</p>
-                <p class="blank-text">{t.planned ? '만드는 중입니다. 완성되면 화면을 올리겠습니다.' : '화면을 정리하고 있습니다.'}</p>
-              </div>
-            )}
-          </div>
-
-          <div class="caption">
-            <div class="min-w-0">
-              <h3 class="font-semibold">
-                {t.href ? (
-                  <a href={t.href} class="underline decoration-line hover:decoration-accent">
-                    {t.title}
-                  </a>
-                ) : (
-                  t.title
-                )}
-                {/* 초안 표시는 상태 표시라 그대로 둡니다. unslop-anything-ignore accent-word */}
-                {t.draft && <span class="ml-2 text-[0.8rem] font-normal text-todo">초안</span>}
-              </h3>
-              <p class="mt-1 text-muted">
-                <Todo value={t.summary} />
-              </p>
-              {t.cover && t.coverAlt && <p class="sr-only">화면: {t.coverAlt}</p>}
-            </div>
-            <dl class="facts">
-              <div>
-                <dt>기술</dt>
-                <dd>{t.tech}</dd>
-              </div>
-              {t.role && (
-                <div>
-                  <dt>역할</dt>
-                  <dd>
-                    <Todo value={t.role} />
-                  </dd>
-                </div>
-              )}
-              {t.period && (
-                <div>
-                  <dt>기간</dt>
-                  <dd>
-                    <Todo value={t.period} />
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        </div>
-      ))
-    }
   </div>
 </section>
 
 <style>
-  .browser {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-columns: 21rem minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+    .side {
+      position: sticky;
+      top: 2rem;
+    }
+  }
+
+  /* 서비스 목록 */
+  .list {
+    display: none; /* 스크립트가 켜지면 보입니다 */
+    margin-top: 1.5rem;
+  }
+  /* 휴대폰: 2열 큰 칸. 넓은 화면: 세로 목록 */
+  [data-ready] .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  @media (width >= 64rem) {
+    [data-ready] .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+  .item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-height: 6.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    text-align: left;
+    color: var(--muted);
+    transition:
+      color 120ms,
+      background-color 120ms;
+  }
+  .item:hover {
+    color: var(--ink);
+  }
+  .item[aria-selected='true'] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .item-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .item-note {
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+  .item-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+  @media (width >= 64rem) {
+    .item {
+      min-height: 0;
+      padding: 1.5rem 0 1.5rem 1.5rem;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .item[aria-selected='true'] {
+      color: var(--ink);
+      background: transparent;
+    }
+    /* 고른 항목 왼쪽의 표시선 */
+    .item[aria-selected='true']::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 1.5rem;
+      bottom: 1.5rem;
+      width: 4px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+    .item-title {
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .item-summary {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--muted);
+      opacity: 1;
+    }
+  }
+
+  /* 창 */
+  .panel + .panel {
+    margin-top: 3rem;
+  }
+  [data-ready] .panel + .panel {
+    margin-top: 0;
+  }
+  [data-ready] .panel[hidden] {
+    display: none;
+  }
+  .window {
     border: 1px solid var(--line);
     border-radius: 0.875rem;
     background: var(--surface);
     overflow: hidden;
   }
-  .tabstrip {
-    display: none; /* 스크립트가 켜지면 보입니다 */
-    gap: 0.25rem;
-    padding: 0.5rem 0.5rem 0;
-    background: var(--sunken);
-    overflow-x: auto;
-    scrollbar-width: none;
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .window {
+        animation: window-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
   }
-  .browser[data-ready] .tabstrip {
-    display: flex;
+  @keyframes window-in {
+    from {
+      scale: 0.94;
+      opacity: 0.4;
+    }
   }
-  .tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 14rem;
-    flex-shrink: 0;
-    padding: 0.5rem 1rem 0.625rem;
-    border-radius: 0.625rem 0.625rem 0 0;
-    font-size: 0.9rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .tab:hover {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--surface) 50%, transparent);
-  }
-  .tab[aria-selected='true'] {
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .tab:focus-visible {
-    outline-offset: -2px;
-  }
-  .tab-note {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--muted);
-  }
-
-  .panel + .panel {
-    border-top: 1px solid var(--line);
-  }
-  .browser[data-ready] .panel + .panel {
-    border-top: 0;
-  }
-  .browser[data-ready] .panel[hidden] {
-    display: none;
-  }
-
   .addressbar {
     padding: 0.625rem 0.75rem;
     border-bottom: 1px solid var(--line);
@@ -226,10 +326,10 @@ const tabs: Tab[] = [
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  a.address:hover {
+  a.address:hover,
+  a.address:focus-visible {
     color: var(--accent);
   }
-
   .viewport {
     background: var(--sunken);
   }
@@ -237,29 +337,27 @@ const tabs: Tab[] = [
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 16 / 9;
     padding: 1.5rem;
   }
   .blank-title {
-    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-size: clamp(2.25rem, 7vw, 4.5rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .blank-text {
     margin-top: 0.5rem;
     color: var(--muted);
   }
-
   .caption {
     display: grid;
     gap: 1rem;
-    padding: 1.125rem 1.25rem 1.25rem;
-    border-top: 1px solid var(--line);
+    padding: 1.25rem 0.25rem 0;
   }
   @media (width >= 48rem) {
     .caption {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
       gap: 2.5rem;
     }
   }
@@ -276,12 +374,22 @@ const tabs: Tab[] = [
   .facts dt {
     color: var(--muted);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .item {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((browser) => {
-    const tabs = Array.from(browser.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    const panels = Array.from(browser.querySelectorAll<HTMLElement>('[data-panel]'));
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    const list = root.querySelector<HTMLElement>('[role="tablist"]')!;
+    const wide = window.matchMedia('(width >= 64rem)');
+    const orient = () => list.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+    orient();
+    wide.addEventListener('change', orient);
 
     function select(index: number, focus = false) {
       tabs.forEach((tab, i) => {
@@ -291,31 +399,34 @@ const tabs: Tab[] = [
         panels[i].hidden = !on;
       });
       if (focus) tabs[index].focus();
-      // 탭 줄만 가로로 맞춥니다 (페이지는 움직이지 않음)
-      const strip = tabs[index].parentElement!;
-      const t = tabs[index];
-      if (t.offsetLeft < strip.scrollLeft) strip.scrollLeft = t.offsetLeft;
-      else if (t.offsetLeft + t.offsetWidth > strip.scrollLeft + strip.clientWidth)
-        strip.scrollLeft = t.offsetLeft + t.offsetWidth - strip.clientWidth;
     }
 
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => select(i));
       tab.addEventListener('keydown', (e) => {
         const last = tabs.length - 1;
-        const next =
-          e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
-          : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
-          : e.key === 'Home' ? 0
-          : e.key === 'End' ? last
-          : -1;
+        const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+        const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+        const next = forward
+          ? i === last
+            ? 0
+            : i + 1
+          : back
+            ? i === 0
+              ? last
+              : i - 1
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? last
+                : -1;
         if (next < 0) return;
         e.preventDefault();
         select(next, true);
       });
     });
 
-    browser.setAttribute('data-ready', '');
+    root.setAttribute('data-ready', '');
     select(0);
   });
 </script>

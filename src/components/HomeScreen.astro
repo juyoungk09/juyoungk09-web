@@ -39,8 +39,9 @@ function isLight(hex: string) {
 }
 ---
 
-<section aria-labelledby="hero-title" class="container-page pt-4 pb-16 sm:pt-8 sm:pb-20">
+<section aria-labelledby="hero-title" class="hero-stage">
   <div class="screen" data-home>
+  <div class="screen-inner container-page">
     <div class="status">
       <span data-clock aria-hidden="true">12:00</span>
       <ThemeToggle class="status-toggle" />
@@ -97,53 +98,57 @@ function isLight(hex: string) {
           }
         </ul>
 
-        <button type="button" class="w-resize" data-action="toggle-size" aria-label="위젯 크기 바꾸기">
+        <button type="button" class="w-resize" data-action="toggle-size" aria-label="위젯 크기 바꾸기 (지금 4×2)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 6 3 12l6 6M15 6l6 6-6 6"></path>
           </svg>
         </button>
       </div>
 
-      <ul class="apps" aria-label="앱">
-        {
-          apps.map((app) => {
-            const { title, color, icon } = app.data;
-            return (
+      <p class="widget-note">Ember 위젯 데모입니다. 숫자는 예시입니다. 영역을 누르거나 아래 손잡이로 크기를 바꿔 보세요.</p>
+    </div>
+
+    <div class="bottom">
+        <ul class="apps" aria-label="앱">
+          {
+            apps.map((app) => {
+              const { title, color, icon } = app.data;
+              return (
+                <li>
+                  <a class="app" href={`/projects/${app.id}/`} data-launch data-color={color}>
+                    <span class="app-icon" style={`--c: ${color}; --fg: ${isLight(color) ? '#1c1c1a' : '#ffffff'}`}>
+                      {icon ? (
+                        <Image src={icon} alt="" width={128} height={128} class="size-full" />
+                      ) : (
+                        <span class="app-letter">{title.slice(0, 1)}</span>
+                      )}
+                    </span>
+                    <span class="app-label">{title}</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+          {
+            installing.map((p) => (
               <li>
-                <a class="app" href={`/projects/${app.id}/`} data-launch data-color={color}>
-                  <span class="app-icon" style={`--c: ${color}; --fg: ${isLight(color) ? '#1c1c1a' : '#ffffff'}`}>
-                    {icon ? (
-                      <Image src={icon} alt="" width={128} height={128} class="size-full" />
-                    ) : (
-                      <span class="app-letter">{title.slice(0, 1)}</span>
-                    )}
+                <button type="button" class="app" data-action="toast" data-toast={`${p.name}: ${p.summary}. 지금 만들고 있습니다.`}>
+                  <span class="app-icon installing">
+                    <span class="app-letter">{p.name.slice(0, 1)}</span>
+                    <svg class="install-ring" viewBox="0 0 40 40" aria-hidden="true">
+                      <circle cx="20" cy="20" r="18" />
+                      <circle cx="20" cy="20" r="18" class="ring-progress" />
+                    </svg>
                   </span>
-                  <span class="app-label">{title}</span>
-                </a>
+                  <span class="app-label">
+                    {p.name}
+                    <span class="sr-only">, 준비 중</span>
+                  </span>
+                </button>
               </li>
-            );
-          })
-        }
-        {
-          installing.map((p) => (
-            <li>
-              <button type="button" class="app" data-action="toast" data-toast={`${p.name}: ${p.summary}. 지금 만들고 있습니다.`}>
-                <span class="app-icon installing">
-                  <span class="app-letter">{p.name.slice(0, 1)}</span>
-                  <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
-                    <circle cx="20" cy="20" r="18" />
-                    <circle cx="20" cy="20" r="18" class="ring-progress" />
-                  </svg>
-                </span>
-                <span class="app-label">
-                  {p.name}
-                  <span class="sr-only">, 준비 중</span>
-                </span>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
+            ))
+          }
+        </ul>
     </div>
 
     <nav class="dock" aria-label="연락처">
@@ -169,18 +174,11 @@ function isLight(hex: string) {
         ))
       }
     </nav>
+  </div>
 
     <p class="toast" data-toast-box role="status" aria-live="polite"></p>
   </div>
 
-  <div class="demo-bar">
-    <div class="sizes" role="group" aria-label="위젯 크기">
-      <button type="button" data-action="size" data-size="2x2" aria-pressed="false">2×2</button>
-      <button type="button" data-action="size" data-size="4x2" aria-pressed="true">4×2</button>
-    </div>
-    <p class="demo-note">서버 위젯은 준비 중인 Ember를 웹으로 옮긴 데모입니다. 숫자는 예시입니다.</p>
-  </div>
-  <p class="demo-log" data-log aria-live="polite">위젯을 눌러 보거나 크기를 바꿔 보세요. 앱 아이콘을 누르면 프로젝트가 열립니다.</p>
 </section>
 
 <style>
@@ -201,12 +199,42 @@ function isLight(hex: string) {
     --down: #b42318;
 
     position: relative;
-    container-type: inline-size;
-    padding: var(--pad) var(--pad) calc(var(--pad) + 0.25rem);
-    border-radius: 1.75rem;
+    display: flex;
+    min-height: max(36rem, calc(100svh - 2.5rem));
     background: var(--wall);
     color: var(--on-wall);
     overflow: hidden;
+    transform-origin: 50% 0;
+  }
+  .screen-inner {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-top: 0.75rem;
+    padding-bottom: 1.25rem;
+  }
+  @media (width >= 48rem) {
+    .screen-inner {
+      padding-top: 1rem;
+      padding-bottom: 2rem;
+    }
+  }
+  /* 스크롤을 내리면 화면 가득한 홈 화면이 둥근 화면으로 작아지며 빠져나갑니다 */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .screen {
+        animation: screen-out linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 85%;
+      }
+    }
+  }
+  @keyframes screen-out {
+    to {
+      scale: 0.84;
+      border-radius: 3rem;
+    }
   }
   :global(.dark) .screen {
     --wall: #0f1613;
@@ -218,7 +246,6 @@ function isLight(hex: string) {
     --ok: #74c79c;
     --warn: #f0a542;
     --down: #ff7b6b;
-    outline: 1px solid var(--line);
   }
 
   .status {
@@ -246,7 +273,7 @@ function isLight(hex: string) {
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     grid-template-rows: auto var(--cell) var(--cell) auto;
     gap: var(--gap);
-    margin-top: 0.5rem;
+    margin-top: 1rem;
   }
   .glance {
     grid-column: 1 / -1;
@@ -260,13 +287,29 @@ function isLight(hex: string) {
   .launcher[data-size='2x2'] .widget {
     grid-column: 1 / span 2;
   }
-  .apps {
+  .widget-note {
     grid-column: 1 / -1;
     grid-row: 4;
+    padding: 0.75rem 0.375rem 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--on-wall-muted);
+  }
+  /* 아래쪽: 앱 아이콘과 독 (실제 홈 화면처럼 엄지가 닿는 아래에) */
+  /* 남는 높이는 위아래로 나눠, 위젯과 아이콘이 화면 가운데쯤에 모이고 독은 맨 아래에 붙습니다 */
+  .launcher {
+    margin-top: auto;
+  }
+  .bottom {
+    margin-bottom: auto;
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
+  }
+  .apps {
+    --cell: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
     display: flex;
     flex-wrap: wrap;
     gap: var(--gap);
-    padding-top: 0.75rem;
   }
 
   @container (width >= 40rem) {
@@ -275,7 +318,7 @@ function isLight(hex: string) {
       grid-template-rows: var(--cell) var(--cell) auto;
     }
     .glance {
-      grid-column: 1 / span 5;
+      grid-column: 1 / span 4;
       grid-row: 1 / span 2;
       align-self: start;
       padding-top: 1rem;
@@ -287,9 +330,27 @@ function isLight(hex: string) {
     .launcher[data-size='2x2'] .widget {
       grid-column: 7 / span 2;
     }
-    .apps {
+    .widget-note {
+      grid-column: 5 / span 4;
       grid-row: 3;
-      padding-top: 1.5rem;
+      padding-top: 0.5rem;
+    }
+    .launcher[data-size='2x2'] .widget-note {
+      grid-column: 7 / span 2;
+    }
+    .apps,
+    .bottom {
+      --cols: 8;
+    }
+    .bottom {
+      padding-top: 3.5rem;
+    }
+    .apps .app-icon {
+      width: min(5.25rem, 70%);
+      font-size: 1.25em;
+    }
+    .apps .app-label {
+      font-size: 0.9rem;
     }
   }
 
@@ -324,6 +385,7 @@ function isLight(hex: string) {
     border-radius: 1.375rem;
     background: var(--w-bg);
     color: var(--w-ink);
+    font-size: clamp(1rem, 1.55cqi, 1.3rem);
     view-transition-name: ember-widget;
   }
   .launcher[data-size='4x2'] .widget {
@@ -339,7 +401,7 @@ function isLight(hex: string) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: 0.75em;
     line-height: 1;
     color: var(--w-muted);
   }
@@ -399,7 +461,7 @@ function isLight(hex: string) {
     font-variant-numeric: tabular-nums;
   }
   .w-label {
-    font-size: 0.75rem;
+    font-size: 0.75em;
     line-height: 1.4;
     color: var(--w-muted);
   }
@@ -414,7 +476,7 @@ function isLight(hex: string) {
     display: flex;
     width: 100%;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: 0.75em;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
@@ -439,7 +501,7 @@ function isLight(hex: string) {
     background: var(--warn);
   }
   .w-time {
-    font-size: 0.6875rem;
+    font-size: 0.6875em;
     line-height: 1.2;
     color: var(--w-muted);
     font-variant-numeric: tabular-nums;
@@ -460,7 +522,7 @@ function isLight(hex: string) {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.75em;
     line-height: 1.5;
   }
   .w-service-name {
@@ -517,7 +579,7 @@ function isLight(hex: string) {
     position: relative;
     display: grid;
     place-items: center;
-    width: min(3.5rem, 78%);
+    width: min(4.25rem, 74%);
     aspect-ratio: 1;
     border-radius: 28%;
     overflow: hidden;
@@ -529,12 +591,12 @@ function isLight(hex: string) {
     transform: scale(0.94);
   }
   .app-letter {
-    font-size: 1.35rem;
+    font-size: 1.5rem;
     font-weight: 700;
   }
   .app-label {
     max-width: 100%;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     line-height: 1.3;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -545,19 +607,19 @@ function isLight(hex: string) {
     color: #c9d1cb;
     overflow: visible;
   }
-  .ring {
+  .install-ring {
     position: absolute;
     inset: -0.3rem;
     width: calc(100% + 0.6rem);
     height: calc(100% + 0.6rem);
     transform: rotate(-90deg);
   }
-  .ring circle {
+  .install-ring circle {
     fill: none;
     stroke: #ffffff26;
     stroke-width: 2.5;
   }
-  .ring .ring-progress {
+  .install-ring .ring-progress {
     stroke: var(--on-wall);
     stroke-dasharray: 113;
     stroke-dashoffset: 70;
@@ -569,7 +631,7 @@ function isLight(hex: string) {
     display: flex;
     justify-content: center;
     gap: 1.25rem;
-    margin: 1.75rem auto 0;
+    margin: 1.5rem auto 0;
     padding: 0.625rem 1.25rem;
     width: fit-content;
     border-radius: 1.5rem;
@@ -610,7 +672,7 @@ function isLight(hex: string) {
   .toast {
     position: absolute;
     left: 50%;
-    bottom: 6.5rem;
+    bottom: 8rem;
     max-width: calc(100% - 2rem);
     padding: 0.5rem 1rem;
     border-radius: 1rem;
@@ -638,41 +700,6 @@ function isLight(hex: string) {
     outline-color: var(--ok);
   }
 
-  /* 위젯 아래 설명 줄 */
-  .demo-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    margin-top: 1rem;
-    font-size: 0.85rem;
-  }
-  .demo-note {
-    color: var(--muted);
-  }
-  .demo-log {
-    margin-top: 0.375rem;
-    min-height: 1.6em;
-    font-size: 0.85rem;
-    line-height: 1.6;
-  }
-  .sizes {
-    display: inline-flex;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.1875rem;
-  }
-  .sizes button {
-    padding: 0.0625rem 0.75rem;
-    border-radius: 999px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .sizes button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--bg);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .w-icon-btn[data-busy] svg {
       animation: none;
@@ -693,7 +720,6 @@ function isLight(hex: string) {
     const section = root.closest('section')!;
     const launcher = root.querySelector<HTMLElement>('.launcher')!;
     const widget = root.querySelector<HTMLElement>('.widget')!;
-    const log = section.querySelector<HTMLElement>('[data-log]')!;
     const toastBox = root.querySelector<HTMLElement>('[data-toast-box]')!;
     const temp = root.querySelector<HTMLElement>('[data-temp]')!;
     const tempLabel = root.querySelector<HTMLElement>('[data-temp-label]')!;
@@ -723,11 +749,11 @@ function isLight(hex: string) {
       if (launcher.dataset.size === size) return;
       withTransition(() => {
         launcher.dataset.size = size;
-        section
-          .querySelectorAll<HTMLButtonElement>('[data-action="size"]')
-          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+        root!
+          .querySelector('.w-resize')
+          ?.setAttribute('aria-label', `위젯 크기 바꾸기 (지금 ${size === '4x2' ? '4×2' : '2×2'})`);
       });
-      log.textContent = size === '4x2' ? '4×2: 서비스 목록이 함께 보입니다.' : '2×2: 온도와 부하만 보입니다.';
+      toast(size === '4x2' ? '4×2: 서비스 목록이 함께 보입니다.' : '2×2: 온도와 부하만 보입니다.');
     }
 
     let toastTimer = 0;
@@ -793,13 +819,13 @@ function isLight(hex: string) {
         button.setAttribute('data-pressed', '');
         setTimeout(() => button.removeAttribute('data-pressed'), 180);
         const extra = button.dataset.up === 'false' ? ' 멈춘 서비스는 다시 시작 버튼이 나옵니다.' : '';
-        log.textContent = `위젯의 누른 영역에 따라 ${button.dataset.screen}을 엽니다.${extra}`;
+        toast(`${button.dataset.screen}을 엽니다.${extra}`);
       }
 
       if (action === 'refresh') {
         if (refresh.hasAttribute('data-busy')) return;
         refresh.setAttribute('data-busy', '');
-        log.textContent = '서버에서 새 값을 받아오는 중…';
+        toast('서버에서 새 값을 받아오는 중…');
         setTimeout(() => {
           // 예시 값: 가끔 80도를 넘겨 경고 표시를 보여 줍니다.
           const hot = Math.random() < 0.3;
@@ -812,9 +838,9 @@ function isLight(hex: string) {
           tempLabel.textContent = hot ? '쓰로틀링 중' : 'CPU 온도';
           time.textContent = now();
           refresh.removeAttribute('data-busy');
-          log.textContent = hot
-            ? `새로고침 완료. ${t}°로 높아서 쓰로틀링 경고를 표시합니다.`
-            : `새로고침 완료. 온도 ${t}°, 부하 ${l}%.`;
+          toast(
+            hot ? `새로고침 완료. ${t}°로 높아서 쓰로틀링 경고를 표시합니다.` : `새로고침 완료. 온도 ${t}°, 부하 ${l}%.`,
+          );
         }, 700);
       }
     });

@@ -1,0 +1,216 @@
+---
+/**
+ * 넓은 화면의 왼쪽 빈 곳에 붙는 목차.
+ * 첫 화면(홈 화면)을 지나면 나타나고, 지금 보고 있는 섹션을 따라 표시가 움직입니다.
+ * 오른쪽 빈 곳에는 지금 섹션 이름을 세로로 크게 씁니다. 섹션이 바뀌면 글자가 밀려 올라갑니다.
+ * 각 항목의 id는 섹션 제목(h2)의 id입니다.
+ */
+const items = [
+  { id: 'hero-title', label: '홈 화면' },
+  { id: 'web-title', label: '웹 서비스' },
+  { id: 'services-title', label: '맡을 수 있는 일' },
+  { id: 'skills-title', label: '기술' },
+  { id: 'process-title', label: '진행 방식' },
+  { id: 'contact', label: '연락처' },
+];
+---
+
+<nav class="rail" aria-label="이 페이지의 섹션" data-rail>
+  <span class="track" aria-hidden="true"><span class="fill" data-rail-fill></span></span>
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`} data-rail-link={item.id}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<p class="side-label" aria-hidden="true" data-rail-label><span>홈 화면</span></p>
+
+<style>
+  .rail {
+    display: none;
+  }
+  @media (width >= 1360px) {
+    .rail {
+      --rail-ink: var(--ink);
+      --rail-muted: var(--muted);
+      --rail-line: var(--line);
+      position: fixed;
+      top: 50%;
+      left: max(1.5rem, calc(50vw - 33rem - 9.5rem));
+      z-index: 30;
+      display: flex;
+      gap: 0.875rem;
+      translate: 0 -50%;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 200ms,
+        visibility 200ms;
+    }
+    .rail[data-show] {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* 어두운 연락처 섹션 위에서는 밝은 글씨로 */
+    .rail[data-on-dark] {
+      --rail-ink: var(--bg);
+      --rail-muted: color-mix(in srgb, var(--bg) 60%, transparent);
+      --rail-line: color-mix(in srgb, var(--bg) 25%, transparent);
+    }
+  }
+  .side-label {
+    display: none;
+  }
+  @media (width >= 1360px) {
+    .side-label {
+      position: fixed;
+      top: 50%;
+      right: max(1.5rem, calc(50vw - 33rem - 6.5rem));
+      z-index: 30;
+      display: block;
+      /* 화면 세로 가운데부터 아래로 씁니다. 어두운 연락처가 가운데까지 올라오면 글자 전체가 그 위에 놓입니다 */
+      height: min(22rem, 45vh);
+      translate: 0 -2rem;
+      overflow: hidden;
+      writing-mode: vertical-rl;
+      font-size: 2.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: color-mix(in srgb, var(--ink) 14%, transparent);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 200ms,
+        visibility 200ms,
+        color 200ms;
+    }
+    .side-label[data-show] {
+      opacity: 1;
+      visibility: visible;
+    }
+    .side-label[data-on-dark] {
+      color: color-mix(in srgb, var(--bg) 22%, transparent);
+    }
+  }
+  .side-label span {
+    display: block;
+    white-space: nowrap;
+  }
+  .side-label span[data-enter] {
+    animation: label-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @keyframes label-in {
+    from {
+      translate: 0 40%;
+      opacity: 0;
+    }
+  }
+  .track {
+    position: relative;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--rail-line);
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  a {
+    display: block;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--rail-muted);
+    white-space: nowrap;
+    transition: color 150ms;
+  }
+  a:hover,
+  a[aria-current='true'] {
+    color: var(--rail-ink);
+  }
+  a[aria-current='true'] {
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rail,
+    .side-label,
+    a {
+      transition: none;
+    }
+    .side-label span[data-enter] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) {
+    const links = Array.from(rail.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'));
+    const fill = rail.querySelector<HTMLElement>('[data-rail-fill]')!;
+    const sections = links.map((a) => document.getElementById(a.dataset.railLink!)?.closest('section') ?? null);
+    const hero = sections[0];
+    const label = document.querySelector<HTMLElement>('[data-rail-label]')!;
+    const contact = sections[sections.length - 1];
+    let shown = -1;
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const mid = innerHeight * 0.4;
+      let current = 0;
+      sections.forEach((s, i) => {
+        if (s && s.getBoundingClientRect().top <= mid) current = i;
+      });
+      const max = document.documentElement.scrollHeight - innerHeight;
+      // 맨 아래까지 내렸는데 마지막 섹션이 짧아 기준선에 못 닿으면 마지막 섹션을 고릅니다
+      if (max > 0 && scrollY >= max - 2) current = sections.length - 1;
+      links.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+      const pastHero = hero ? hero.getBoundingClientRect().bottom < innerHeight * 0.5 : true;
+      // 목차와 세로 글씨는 화면 세로 가운데에 있으니, 어두운 연락처가 그 높이까지 올라왔는지로 색을 정합니다
+      const onDark = contact ? contact.getBoundingClientRect().top < innerHeight * 0.5 - 32 : false;
+      rail!.toggleAttribute('data-show', pastHero);
+      rail!.toggleAttribute('data-on-dark', onDark);
+      label.toggleAttribute('data-show', pastHero);
+      label.toggleAttribute('data-on-dark', onDark);
+      if (current !== shown) {
+        shown = current;
+        const span = document.createElement('span');
+        span.textContent = links[current].textContent!.trim();
+        span.toggleAttribute('data-enter', true);
+        label.replaceChildren(span);
+      }
+      fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    }
+
+    addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    addEventListener('resize', update);
+    update();
+  }
+</script>
