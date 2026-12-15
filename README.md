@@ -52,7 +52,7 @@ order: 1                  # 작을수록 앞
 
 - **홈 화면** (`src/components/HomeScreen.astro`): `kind: app` 프로젝트가 앱 아이콘으로 놓입니다. 누르면 아이콘이 화면 전체로 커진 뒤 상세 페이지로 넘어갑니다.
   서버 상태 위젯은 준비 중인 Ember를 웹으로 옮긴 데모이고 숫자는 예시입니다. 아래 독에는 연락처가 들어갑니다.
-- **웹 서비스** (`src/components/WebTabs.astro`): `kind: web` 프로젝트가 브라우저 탭으로 나옵니다. `cover` 이미지가 있으면 그 화면을 보여 줍니다.
+- **웹 서비스** (`src/components/WebTabs.astro`): `kind: web` 프로젝트가 브라우저 탭으로 나옵니다. `cover` 이미지가 있으면 그 화면을, 없으면 "화면 준비 중입니다."를 보여 줍니다.
 - 준비 중인 작품은 `src/data/sections.ts`의 `planned`에서 `place`로 위치를 정합니다 (widget / home / web).
 
 이미지는 `src/content/projects/images/`에 두면 빌드할 때 크기별 webp로 자동 변환됩니다.

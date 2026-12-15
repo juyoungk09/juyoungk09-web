@@ -2,7 +2,7 @@
 /**
  * 프로젝트 대표 이미지.
  * - cover가 있으면 그 이미지를 보여 줍니다.
- * - 없으면, 검토 중인 초안에만 빈 이미지 자리를 표시합니다 (공개된 프로젝트에는 아무것도 나오지 않음).
+ * - 없으면 "화면 준비 중입니다." 칸을 보여 줍니다.
  */
 import { Image } from 'astro:assets';
 import type { Project } from '../lib/projects';
@@ -12,7 +12,7 @@ interface Props {
   class?: string;
 }
 const { project, class: className = '' } = Astro.props;
-const { cover, coverAlt, title, draft } = project.data;
+const { cover, coverAlt, title } = project.data;
 ---
 
 {
@@ -28,13 +28,8 @@ const { cover, coverAlt, title, draft } = project.data;
       />
     </figure>
   ) : (
-    draft && (
-      <div
-        class:list={['grid aspect-[16/9] place-items-center border border-dashed border-line', className]}
-        aria-hidden="true"
-      >
-        <span class="text-[0.8rem] text-muted">이미지 자리 (cover 추가)</span>
-      </div>
-    )
+    <div class:list={['grid aspect-[16/9] place-items-center rounded-[0.875rem] bg-sunken', className]}>
+      <p class="text-[0.95rem] text-muted">화면 준비 중입니다.</p>
+    </div>
   )
 }
