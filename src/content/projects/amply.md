@@ -16,8 +16,6 @@ period: "TODO: 기간"
 tags: [React, TypeScript, Web Audio API, Tailwind CSS, NestJS, Prisma, MySQL]
 links: []
 # 화면: client/dist 빌드를 로컬에서 띄워 찍은 첫 화면입니다. 공개해도 되는지 확인하세요.
-cover: ./images/amply.png
-coverAlt: Amply 첫 화면. 왼쪽에 세로로 AMPLY 로고, 가운데에 "연주를 직접 확인해보세요." 제목과 ANALYZE, TUNER, METRONOME, TRACK, RECORD 메뉴
 kind: web
 color: "#15151f"
 order: 2
