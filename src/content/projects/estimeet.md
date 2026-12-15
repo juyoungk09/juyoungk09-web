@@ -13,6 +13,10 @@ team: "TODO: 개인 / 팀 확인"
 period: "TODO: 기간"
 tags: [React Native, Expo, TypeScript, NestJS, Prisma, PostgreSQL, Docker]
 links: []
+kind: app
+# 색: 앱 테마의 배경색(#0A0A0B). 아이콘은 임시(원형 시간표 모양)입니다. 실제 앱 아이콘이 생기면 icon: 으로 넣으세요.
+color: "#0A0A0B"
+icon: ./images/estimeet-icon.svg
 order: 1
 ---
 

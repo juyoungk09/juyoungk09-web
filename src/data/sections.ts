@@ -76,20 +76,26 @@ export const process = [
   '소스 코드와 실행 방법을 넘겨 드립니다. 정한 횟수만큼 수정합니다.',
 ] as const;
 
-/** 준비 중인 작품 (실제 작업이 아니라 계획입니다) */
+/**
+ * 준비 중인 작품 (실제 작업이 아니라 계획입니다).
+ * place: widget = 첫 화면 위젯(Ember), home = 홈 화면의 "설치 중" 아이콘, web = 웹 서비스 탭
+ */
 export const planned = [
   {
     name: 'Ember',
+    place: 'widget',
     summary: '홈서버의 온도, 부하, 서비스 상태를 보여 주는 안드로이드 위젯과 API 서버',
     tech: 'Kotlin, Glance, Go',
   },
   {
     name: '한칸',
+    place: 'web',
     summary: '손님은 예약하고 사장님은 예약과 영업시간을 관리하는 소상공인 예약 웹앱',
     tech: 'Next.js, TypeScript, PostgreSQL',
   },
   {
     name: '바닥가',
+    place: 'home',
     summary: '관심 상품이 목표 가격 아래로 내려가면 알려 주는 디스코드 봇',
     tech: 'Python, discord.py, PostgreSQL',
   },

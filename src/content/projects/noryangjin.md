@@ -14,6 +14,9 @@ team: "TODO: 개인 / 팀 확인"
 period: "TODO: 기간"
 tags: [Unity 6, C#, Netcode for GameObjects]
 links: []
+kind: app
+# 색은 임시입니다. 게임 아이콘이 있으면 icon: 으로 넣으세요.
+color: "#6d4552"
 order: 5
 ---
 

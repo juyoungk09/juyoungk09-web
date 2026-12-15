@@ -7,10 +7,12 @@ import { site, isTodo } from '../site';
 interface Props {
   title?: string;
   description?: string;
+  /** 첫 화면은 홈 화면 상태 표시줄이 헤더 역할을 하므로 끕니다. */
+  header?: boolean;
 }
 
 const siteName = isTodo(site.name) ? site.role : `${site.name} · ${site.role}`;
-const { title, description = site.headline } = Astro.props;
+const { title, description = site.headline, header = true } = Astro.props;
 const pageTitle = title ? `${title} — ${siteName}` : siteName;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
@@ -50,7 +52,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
       >본문으로 건너뛰기</a
     >
-    <Header />
+    {header && <Header />}
     <!-- 건너뛰기 링크가 옮기는 포커스 대상이라 테두리를 숨깁니다. 실제 조작 요소는 아닙니다. -->
     <!-- unslop-anything-ignore focus-removed -->
     <main id="main" tabindex="-1" class="outline-none">

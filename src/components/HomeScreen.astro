@@ -1,0 +1,825 @@
+---
+/**
+ * 첫 화면: 안드로이드 홈 화면처럼 꾸민 영역.
+ * - 위쪽 글씨(이름·한 줄 소개)는 홈 화면의 "한눈에 보기" 글씨 자리에 둡니다.
+ * - 서버 상태 위젯: 준비 중인 Ember 위젯을 웹으로 옮긴 데모 (크기 바꾸기, 영역 누르기, 새로고침).
+ * - 앱 아이콘: kind: app 인 프로젝트. 누르면 화면 전체로 커진 뒤 상세 페이지로 넘어갑니다.
+ * - "설치 중" 아이콘: 준비 중인 작품 (data/sections.ts의 planned, place: home).
+ * - 아래 독(dock): 연락처.
+ * 위젯 숫자는 모두 예시 값이고 화면에도 그렇게 적습니다.
+ */
+import { Image } from 'astro:assets';
+import Todo from './Todo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site, isTodo } from '../site';
+import { getVisibleProjects } from '../lib/projects';
+import { planned } from '../data/sections';
+
+const apps = (await getVisibleProjects()).filter((p) => p.data.kind === 'app');
+const installing = planned.filter((p) => p.place === 'home');
+
+const services = [
+  { name: 'portfolio', up: true },
+  { name: 'booking', up: true },
+  { name: 'agent', up: true },
+  { name: 'bot', up: false },
+];
+
+const dock = [
+  { label: '메일', value: site.email, href: `mailto:${site.email}`, glyph: 'mail' },
+  { label: '크몽', value: site.kmong, href: site.kmong, glyph: 'kmong' },
+  { label: 'GitHub', value: site.github, href: site.github, glyph: 'code' },
+].map((d) => ({ ...d, href: isTodo(d.value) ? '#contact' : d.href }));
+
+/** 밝은 색 아이콘이면 글자를 어둡게 */
+function isLight(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 160;
+}
+---
+
+<section aria-labelledby="hero-title" class="container-page pt-4 pb-16 sm:pt-8 sm:pb-20">
+  <div class="screen" data-home>
+    <div class="status">
+      <span data-clock aria-hidden="true">12:00</span>
+      <ThemeToggle class="status-toggle" />
+    </div>
+
+    <div class="launcher" data-size="4x2">
+      <div class="glance">
+        <h1 id="hero-title" class="glance-name"><Todo value={site.name} /></h1>
+        <p class="glance-line">{site.headline}</p>
+        {site.intro && <p class="glance-intro"><Todo value={site.intro} /></p>}
+      </div>
+
+      <div class="widget" role="group" aria-label="서버 상태 위젯, 예시 데이터">
+        <div class="w-main">
+          <div class="w-head">
+            <span class="w-host">rock5t</span>
+            <button type="button" class="w-icon-btn" data-action="refresh" aria-label="새로고침">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="w-area w-temp" data-action="open" data-screen="온도 상세 화면">
+            <span class="w-temp-value"><span data-temp>62</span>°</span>
+            <span class="w-label" data-temp-label>CPU 온도</span>
+          </button>
+
+          <button type="button" class="w-area w-load" data-action="open" data-screen="부하 그래프 화면">
+            <span class="w-load-row"><span class="w-label">부하</span><span><span data-load>34</span>%</span></span>
+            <span class="w-bar" aria-hidden="true"><span data-load-bar style="transform: scaleX(0.34)"></span></span>
+          </button>
+
+          <p class="w-time"><span data-time>12:00</span> 갱신</p>
+        </div>
+
+        <ul class="w-services" aria-label="서비스">
+          {
+            services.map((s) => (
+              <li>
+                <button
+                  type="button"
+                  class="w-area w-service"
+                  data-action="open"
+                  data-screen={`${s.name} 서비스 상세 화면`}
+                  data-service={s.name}
+                  data-up={s.up ? 'true' : 'false'}
+                >
+                  <span class="w-service-name">{s.name}</span>
+                  <span class="w-state">{s.up ? '실행 중' : '멈춤'}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        <button type="button" class="w-resize" data-action="toggle-size" aria-label="위젯 크기 바꾸기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6 3 12l6 6M15 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <ul class="apps" aria-label="앱">
+        {
+          apps.map((app) => {
+            const { title, color, icon } = app.data;
+            return (
+              <li>
+                <a class="app" href={`/projects/${app.id}/`} data-launch data-color={color}>
+                  <span class="app-icon" style={`--c: ${color}; --fg: ${isLight(color) ? '#1c1c1a' : '#ffffff'}`}>
+                    {icon ? (
+                      <Image src={icon} alt="" width={128} height={128} class="size-full" />
+                    ) : (
+                      <span class="app-letter">{title.slice(0, 1)}</span>
+                    )}
+                  </span>
+                  <span class="app-label">{title}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+        {
+          installing.map((p) => (
+            <li>
+              <button type="button" class="app" data-action="toast" data-toast={`${p.name}: ${p.summary}. 지금 만들고 있습니다.`}>
+                <span class="app-icon installing">
+                  <span class="app-letter">{p.name.slice(0, 1)}</span>
+                  <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
+                    <circle cx="20" cy="20" r="18" />
+                    <circle cx="20" cy="20" r="18" class="ring-progress" />
+                  </svg>
+                </span>
+                <span class="app-label">
+                  {p.name}
+                  <span class="sr-only">, 준비 중</span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <nav class="dock" aria-label="연락처">
+      {
+        dock.map((d) => (
+          <a class="dock-item" href={d.href} {...(d.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <span class="dock-icon" aria-hidden="true">
+              {d.glyph === 'mail' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3.5 6 8.5 7 8.5-7" />
+                </svg>
+              )}
+              {d.glyph === 'kmong' && <span class="dock-letter">크</span>}
+              {d.glyph === 'code' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+                </svg>
+              )}
+            </span>
+            <span class="dock-label">{d.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <p class="toast" data-toast-box role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="demo-bar">
+    <div class="sizes" role="group" aria-label="위젯 크기">
+      <button type="button" data-action="size" data-size="2x2" aria-pressed="false">2×2</button>
+      <button type="button" data-action="size" data-size="4x2" aria-pressed="true">4×2</button>
+    </div>
+    <p class="demo-note">서버 위젯은 준비 중인 Ember를 웹으로 옮긴 데모입니다. 숫자는 예시입니다.</p>
+  </div>
+  <p class="demo-log" data-log aria-live="polite">위젯을 눌러 보거나 크기를 바꿔 보세요. 앱 아이콘을 누르면 프로젝트가 열립니다.</p>
+</section>
+
+<style>
+  .screen {
+    --pad: 0.875rem;
+    --gap: 0.75rem;
+    --cols: 4;
+    --wall: #1d2722;
+    --on-wall: #f3f1ea;
+    --on-wall-muted: #b4bfb8;
+    --w-bg: #f6f4ee;
+    --w-ink: #1c1c1a;
+    --w-muted: #66655f;
+    --w-line: #e2dfd7;
+    --w-press: #e9e6de;
+    --ok: #1d6b47;
+    --warn: #b45309;
+    --down: #b42318;
+
+    position: relative;
+    container-type: inline-size;
+    padding: var(--pad) var(--pad) calc(var(--pad) + 0.25rem);
+    border-radius: 1.75rem;
+    background: var(--wall);
+    color: var(--on-wall);
+    overflow: hidden;
+  }
+  :global(.dark) .screen {
+    --wall: #0f1613;
+    --w-bg: #1f2622;
+    --w-ink: #e8e6e1;
+    --w-muted: #a09d96;
+    --w-line: #2f3833;
+    --w-press: #2a332e;
+    --ok: #74c79c;
+    --warn: #f0a542;
+    --down: #ff7b6b;
+    outline: 1px solid var(--line);
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2rem;
+    padding-inline: 0.375rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-wall);
+  }
+  .status :global(.status-toggle) {
+    color: var(--on-wall-muted);
+    margin-right: -0.5rem;
+  }
+  .status :global(.status-toggle:hover) {
+    color: var(--on-wall);
+  }
+
+  /* 런처 격자: 휴대폰 폭에서는 4칸, 넓으면 8칸 */
+  .launcher {
+    --cell: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: auto var(--cell) var(--cell) auto;
+    gap: var(--gap);
+    margin-top: 0.5rem;
+  }
+  .glance {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 0.5rem 0.375rem 1rem;
+  }
+  .widget {
+    grid-column: 1 / span 4;
+    grid-row: 2 / span 2;
+  }
+  .launcher[data-size='2x2'] .widget {
+    grid-column: 1 / span 2;
+  }
+  .apps {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    padding-top: 0.75rem;
+  }
+
+  @container (width >= 40rem) {
+    .launcher {
+      --cols: 8;
+      grid-template-rows: var(--cell) var(--cell) auto;
+    }
+    .glance {
+      grid-column: 1 / span 5;
+      grid-row: 1 / span 2;
+      align-self: start;
+      padding-top: 1rem;
+    }
+    .widget {
+      grid-column: 5 / span 4;
+      grid-row: 1 / span 2;
+    }
+    .launcher[data-size='2x2'] .widget {
+      grid-column: 7 / span 2;
+    }
+    .apps {
+      grid-row: 3;
+      padding-top: 1.5rem;
+    }
+  }
+
+  .glance-name {
+    font-size: clamp(1.75rem, 6.5cqi, 3.25rem);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .glance-line {
+    margin-top: 0.75rem;
+    font-size: clamp(1.125rem, 3cqi, 1.5rem);
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .glance-intro {
+    margin-top: 0.375rem;
+    max-width: 30rem;
+    color: var(--on-wall-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* 위젯 */
+  .widget {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 1.375rem;
+    background: var(--w-bg);
+    color: var(--w-ink);
+    view-transition-name: ember-widget;
+  }
+  .launcher[data-size='4x2'] .widget {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .w-main {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    min-width: 0;
+    gap: 0.125rem;
+  }
+  .w-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--w-muted);
+  }
+  .w-host {
+    font-family: var(--font-mono);
+  }
+  .w-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: -0.375rem -0.375rem -0.375rem 0;
+    border-radius: 999px;
+    color: var(--w-muted);
+  }
+  .w-icon-btn:hover {
+    color: var(--w-ink);
+  }
+  .w-icon-btn svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .w-icon-btn[data-busy] svg {
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .w-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0 -0.375rem;
+    padding: 0.125rem 0.375rem;
+    width: calc(100% + 0.75rem);
+    border-radius: 0.625rem;
+    text-align: left;
+    transition: background-color 120ms;
+  }
+  .w-area:hover {
+    background: color-mix(in srgb, var(--w-press) 60%, transparent);
+  }
+  .w-area:active,
+  .w-area[data-pressed] {
+    background: var(--w-press);
+  }
+  .w-temp {
+    justify-content: center;
+  }
+  .w-temp-value {
+    font-size: clamp(1.75rem, 5.5cqi, 2.75rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .w-label {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--w-muted);
+  }
+  .widget[data-hot] .w-temp-value,
+  .widget[data-hot] [data-temp-label] {
+    color: var(--warn);
+  }
+  .w-load {
+    gap: 0.25rem;
+  }
+  .w-load-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .w-bar {
+    display: block;
+    width: 100%;
+    height: 0.3125rem;
+    border-radius: 999px;
+    background: var(--w-line);
+    overflow: hidden;
+  }
+  .w-bar span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--w-ink);
+    transform-origin: left center;
+    transition: transform 400ms ease;
+  }
+  .widget[data-hot] .w-bar span {
+    background: var(--warn);
+  }
+  .w-time {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--w-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .w-services {
+    display: none;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 0.25rem 0 0.25rem 0.75rem;
+    border-left: 1px solid var(--w-line);
+  }
+  .launcher[data-size='4x2'] .w-services {
+    display: flex;
+  }
+  .w-service {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .w-service-name {
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .w-state {
+    flex-shrink: 0;
+    color: var(--ok);
+  }
+  .w-service[data-up='false'] .w-state {
+    color: var(--down);
+  }
+  .w-service[data-up='false'] .w-state::before {
+    content: '■ ';
+    font-size: 0.6em;
+    vertical-align: 0.15em;
+  }
+  /* 위젯 오른쪽 아래 크기 손잡이 */
+  .w-resize {
+    position: absolute;
+    left: 50%;
+    bottom: -0.875rem;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--on-wall);
+    color: var(--wall);
+    box-shadow: 0 0 0 3px var(--wall);
+  }
+  .w-resize svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* 앱 아이콘 */
+  .apps li {
+    width: var(--cell);
+  }
+  .app {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--on-wall);
+    text-align: center;
+  }
+  .app-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(3.5rem, 78%);
+    aspect-ratio: 1;
+    border-radius: 28%;
+    overflow: hidden;
+    background: var(--c, #3a443e);
+    color: var(--fg, #fff);
+    transition: transform 120ms ease;
+  }
+  .app:active .app-icon {
+    transform: scale(0.94);
+  }
+  .app-letter {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+  .app-label {
+    max-width: 100%;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .installing {
+    background: #3a443e;
+    color: #c9d1cb;
+    overflow: visible;
+  }
+  .ring {
+    position: absolute;
+    inset: -0.3rem;
+    width: calc(100% + 0.6rem);
+    height: calc(100% + 0.6rem);
+    transform: rotate(-90deg);
+  }
+  .ring circle {
+    fill: none;
+    stroke: #ffffff26;
+    stroke-width: 2.5;
+  }
+  .ring .ring-progress {
+    stroke: var(--on-wall);
+    stroke-dasharray: 113;
+    stroke-dashoffset: 70;
+    stroke-linecap: round;
+  }
+
+  /* 독: 연락처 */
+  .dock {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin: 1.75rem auto 0;
+    padding: 0.625rem 1.25rem;
+    width: fit-content;
+    border-radius: 1.5rem;
+    background: #ffffff14;
+  }
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--on-wall);
+  }
+  .dock-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 28%;
+    background: var(--on-wall);
+    color: var(--wall);
+  }
+  .dock-icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .dock-letter {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .dock-label {
+    font-size: 0.7rem;
+    color: var(--on-wall-muted);
+  }
+  .dock-item:hover .dock-label {
+    color: var(--on-wall);
+  }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 6.5rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    background: #f3f1ea;
+    color: #1c1c1a;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+    transform: translate(-50%, 0.5rem);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 160ms,
+      transform 160ms;
+  }
+  .toast[data-show] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .screen :focus-visible {
+    outline-color: var(--on-wall);
+  }
+  .widget :focus-visible {
+    outline-color: var(--ok);
+  }
+
+  /* 위젯 아래 설명 줄 */
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+  .demo-note {
+    color: var(--muted);
+  }
+  .demo-log {
+    margin-top: 0.375rem;
+    min-height: 1.6em;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .sizes {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1875rem;
+  }
+  .sizes button {
+    padding: 0.0625rem 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sizes button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .w-icon-btn[data-busy] svg {
+      animation: none;
+    }
+    .w-bar span,
+    .w-area,
+    .app-icon,
+    .toast {
+      transition: none;
+    }
+  }
+</style>
+
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-home]');
+  if (root) {
+    const section = root.closest('section')!;
+    const launcher = root.querySelector<HTMLElement>('.launcher')!;
+    const widget = root.querySelector<HTMLElement>('.widget')!;
+    const log = section.querySelector<HTMLElement>('[data-log]')!;
+    const toastBox = root.querySelector<HTMLElement>('[data-toast-box]')!;
+    const temp = root.querySelector<HTMLElement>('[data-temp]')!;
+    const tempLabel = root.querySelector<HTMLElement>('[data-temp-label]')!;
+    const load = root.querySelector<HTMLElement>('[data-load]')!;
+    const loadBar = root.querySelector<HTMLElement>('[data-load-bar]')!;
+    const time = root.querySelector<HTMLElement>('[data-time]')!;
+    const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+    const refresh = root.querySelector<HTMLButtonElement>('[data-action="refresh"]')!;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const now = () => {
+      const d = new Date();
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    clock.textContent = now();
+    time.textContent = now();
+    setInterval(() => (clock.textContent = now()), 15_000);
+
+    function withTransition(update: () => void) {
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !reduceMotion.matches) doc.startViewTransition(update);
+      else update();
+    }
+
+    function setSize(size: string) {
+      if (launcher.dataset.size === size) return;
+      withTransition(() => {
+        launcher.dataset.size = size;
+        section
+          .querySelectorAll<HTMLButtonElement>('[data-action="size"]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+      });
+      log.textContent = size === '4x2' ? '4×2: 서비스 목록이 함께 보입니다.' : '2×2: 온도와 부하만 보입니다.';
+    }
+
+    let toastTimer = 0;
+    function toast(text: string) {
+      toastBox.textContent = text;
+      toastBox.setAttribute('data-show', '');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toastBox.removeAttribute('data-show'), 2800);
+    }
+
+    section.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+
+      // 앱 아이콘: 화면 전체로 커진 뒤 상세 페이지로
+      const app = target.closest<HTMLAnchorElement>('a[data-launch]');
+      if (app) {
+        const e = event as MouseEvent;
+        if (reduceMotion.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        event.preventDefault();
+        const icon = app.querySelector<HTMLElement>('.app-icon')!;
+        const r = icon.getBoundingClientRect();
+        const overlay = document.createElement('div');
+        overlay.className = 'app-launch';
+        overlay.style.background = app.dataset.color ?? '#000';
+        const glyph = icon.cloneNode(true) as HTMLElement;
+        glyph.removeAttribute('class');
+        glyph.style.cssText = icon.getAttribute('style') ?? '';
+        glyph.style.background = 'var(--c)';
+        glyph.style.color = 'var(--fg)';
+        overlay.append(glyph);
+        document.body.append(overlay);
+        const from = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${r.width * 0.28}px)`;
+        overlay
+          .animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], {
+            duration: 420,
+            easing: 'cubic-bezier(0.2, 0, 0, 1)',
+            fill: 'forwards',
+          })
+          .finished.then(() => {
+            glyph.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.9)' }], {
+              duration: 160,
+              fill: 'forwards',
+            });
+            try {
+              sessionStorage.setItem('app-launch', new URL(app.href).pathname);
+            } catch {
+              // 저장이 막혀 있으면 들어간 뒤 효과만 생략됩니다.
+            }
+            setTimeout(() => location.assign(app.href), 140);
+          });
+        return;
+      }
+
+      const button = target.closest<HTMLButtonElement>('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+
+      if (action === 'size') setSize(button.dataset.size!);
+      if (action === 'toggle-size') setSize(launcher.dataset.size === '4x2' ? '2x2' : '4x2');
+      if (action === 'toast') toast(button.dataset.toast ?? '');
+
+      if (action === 'open') {
+        button.setAttribute('data-pressed', '');
+        setTimeout(() => button.removeAttribute('data-pressed'), 180);
+        const extra = button.dataset.up === 'false' ? ' 멈춘 서비스는 다시 시작 버튼이 나옵니다.' : '';
+        log.textContent = `위젯의 누른 영역에 따라 ${button.dataset.screen}을 엽니다.${extra}`;
+      }
+
+      if (action === 'refresh') {
+        if (refresh.hasAttribute('data-busy')) return;
+        refresh.setAttribute('data-busy', '');
+        log.textContent = '서버에서 새 값을 받아오는 중…';
+        setTimeout(() => {
+          // 예시 값: 가끔 80도를 넘겨 경고 표시를 보여 줍니다.
+          const hot = Math.random() < 0.3;
+          const t = hot ? 80 + Math.floor(Math.random() * 7) : 48 + Math.floor(Math.random() * 22);
+          const l = hot ? 70 + Math.floor(Math.random() * 25) : 8 + Math.floor(Math.random() * 55);
+          temp.textContent = String(t);
+          load.textContent = String(l);
+          loadBar.style.transform = `scaleX(${l / 100})`;
+          widget.toggleAttribute('data-hot', hot);
+          tempLabel.textContent = hot ? '쓰로틀링 중' : 'CPU 온도';
+          time.textContent = now();
+          refresh.removeAttribute('data-busy');
+          log.textContent = hot
+            ? `새로고침 완료. ${t}°로 높아서 쓰로틀링 경고를 표시합니다.`
+            : `새로고침 완료. 온도 ${t}°, 부하 ${l}%.`;
+        }, 700);
+      }
+    });
+
+    // 뒤로 가기로 돌아왔을 때 열려 있던 판을 치웁니다.
+    window.addEventListener('pageshow', () => document.querySelectorAll('.app-launch').forEach((el) => el.remove()));
+  }
+</script>

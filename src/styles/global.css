@@ -161,3 +161,23 @@
   border-radius: 2px;
   border: 1px solid var(--line);
 }
+
+/* 앱을 열 때 화면 전체로 커지는 판 */
+.app-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.app-launch > * {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 28%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+}

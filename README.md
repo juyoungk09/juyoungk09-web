@@ -37,17 +37,27 @@ tags: [Kotlin, Go, Docker]
 links:                    # 선택
   - { label: GitHub, href: https://github.com/... }
   - { label: 데모, href: https://... }
-cover: ./images/my-project.png   # 선택, 없으면 자리 표시
+cover: ./images/my-project.png   # 선택, 웹 서비스 탭에 나오는 화면
 coverAlt: 메인 화면              # 선택
+kind: web                 # app = 첫 화면 홈 화면의 앱 아이콘, web = 웹 서비스 탭
+color: "#2b2a27"          # 앱 아이콘과 상세 페이지 윗부분 색
+icon: ./images/my-icon.png       # 선택, 앱 아이콘 (없으면 이름 첫 글자)
 order: 1                  # 작을수록 앞
 ---
 
 상세 페이지 본문 (Markdown)
 ```
 
-`cover` 이미지가 있는 프로젝트는 메인 화면 위쪽에 화면이 크게 나오고, 없는 프로젝트는 아래 목록에 한 줄로 나옵니다.
+첫 화면 구성:
+
+- **홈 화면** (`src/components/HomeScreen.astro`): `kind: app` 프로젝트가 앱 아이콘으로 놓입니다. 누르면 아이콘이 화면 전체로 커진 뒤 상세 페이지로 넘어갑니다.
+  서버 상태 위젯은 준비 중인 Ember를 웹으로 옮긴 데모이고 숫자는 예시입니다. 아래 독에는 연락처가 들어갑니다.
+- **웹 서비스** (`src/components/WebTabs.astro`): `kind: web` 프로젝트가 브라우저 탭으로 나옵니다. `cover` 이미지가 있으면 그 화면을 보여 줍니다.
+- 준비 중인 작품은 `src/data/sections.ts`의 `planned`에서 `place`로 위치를 정합니다 (widget / home / web).
+
 이미지는 `src/content/projects/images/`에 두면 빌드할 때 크기별 webp로 자동 변환됩니다.
-지금 있는 `amply.png`, `moemoe.png`는 각 프로젝트의 빌드 결과를 로컬에서 띄워 찍은 화면입니다.
+지금 있는 `amply.png`, `moemoe.png`는 각 프로젝트의 빌드 결과를 로컬에서 띄워 찍은 화면이고,
+`estimeet-icon.svg`는 원형 시간표 모양으로 만든 임시 아이콘입니다.
 
 ### 초안 프로젝트 (draft)
 

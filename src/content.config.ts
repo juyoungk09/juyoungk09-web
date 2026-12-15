@@ -29,6 +29,14 @@ const projects = defineCollection({
       /** 대표 이미지 (파일 옆에 두고 상대 경로로, 예: ./images/estimeet.png). 없으면 자리 표시가 나옵니다. */
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      /**
+       * 어디에 놓을지: app = 첫 화면 홈 화면의 앱 아이콘, web = 웹 서비스 브라우저 탭
+       */
+      kind: z.enum(['app', 'web']).default('web'),
+      /** 앱 아이콘과 상세 페이지 윗부분 색 (예: "#0A0A0B") */
+      color: z.string().default('#2b2a27'),
+      /** 앱 아이콘 이미지 (정사각형). 없으면 이름 첫 글자로 만듭니다. */
+      icon: image().optional(),
       /** 정렬 순서 (작을수록 앞) */
       order: z.number().default(100),
       /** true면 검토 전 초안. site.showDrafts가 false면 숨겨집니다. */

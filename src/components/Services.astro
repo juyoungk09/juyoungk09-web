@@ -1,20 +1,122 @@
 ---
-import Section from './Section.astro';
+/**
+ * 가능한 작업: 한 문장 안의 낱말을 누르면 그 일의 설명이 아래에 나옵니다.
+ * 스크립트가 없으면 모든 설명이 차례로 보입니다.
+ */
 import { services } from '../data/sections';
 ---
 
-<Section id="services" title="가능한 작업">
-  <dl class="divide-y divide-line">
-    {
-      services.map((s) => (
-        <div class="grid gap-1 py-5 first:pt-0 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
-          <dt class="font-semibold">{s.title}</dt>
-          <dd class="text-muted">{s.body.join(' ')}</dd>
-        </div>
-      ))
+<section aria-labelledby="services-title" class="border-y border-line bg-surface">
+  <div class="container-page py-16 sm:py-24">
+    <h2 id="services-title" class="text-[0.95rem] font-semibold text-muted">맡을 수 있는 일</h2>
+
+    <p class="sentence" data-services>
+      {
+        services.map((s, i) => (
+          <>
+            <button
+              type="button"
+              class="term"
+              id={`svc-${i}`}
+              aria-controls={`svc-desc-${i}`}
+              aria-expanded={i === 0 ? 'true' : 'false'}
+            >
+              {s.title}
+            </button>
+            {i < services.length - 1 ? ', ' : ''}
+          </>
+        ))
+      }
+      <span class="whitespace-nowrap"> 작업을 합니다.</span>
+    </p>
+
+    <div class="descs">
+      {
+        services.map((s, i) => (
+          <div id={`svc-desc-${i}`} class="desc" data-desc role="region" aria-labelledby={`svc-${i}`}>
+            <p class="desc-title">{s.title}</p>
+            <p class="desc-body">{s.body.join(' ')}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-8 text-muted">목록에 없는 일도 물어봐 주세요. 할 수 없는 일이면 할 수 없다고 말씀드립니다.</p>
+  </div>
+</section>
+
+<style>
+  .sentence {
+    margin-top: 1.25rem;
+    max-width: 46rem;
+    font-size: clamp(1.5rem, 4.2vw, 2.375rem);
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .term {
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: var(--line);
+    transition:
+      color 120ms,
+      text-decoration-color 120ms;
+  }
+  .term:hover {
+    color: var(--ink);
+  }
+  .term[aria-expanded='true'] {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  .descs {
+    margin-top: 2rem;
+    max-width: 40rem;
+  }
+  .desc + .desc {
+    margin-top: 1.25rem;
+  }
+  [data-ready] .desc + .desc {
+    margin-top: 0;
+  }
+  [data-ready] .desc[hidden] {
+    display: none;
+  }
+  .desc-title {
+    font-weight: 600;
+  }
+  [data-ready] .desc-title {
+    display: none;
+  }
+  .desc-body {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term {
+      transition: none;
     }
-  </dl>
-  <p class="mt-8 text-muted">
-    목록에 없는 일도 물어봐 주세요. 할 수 없는 일이면 할 수 없다고 말씀드립니다.
-  </p>
-</Section>
+  }
+</style>
+
+<script>
+  const sentence = document.querySelector<HTMLElement>('[data-services]');
+  if (sentence) {
+    const section = sentence.closest('section')!;
+    const terms = Array.from(sentence.querySelectorAll<HTMLButtonElement>('.term'));
+    const descs = Array.from(section.querySelectorAll<HTMLElement>('[data-desc]'));
+    const show = (index: number) => {
+      terms.forEach((t, i) => t.setAttribute('aria-expanded', String(i === index)));
+      descs.forEach((d, i) => (d.hidden = i !== index));
+    };
+    terms.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    section.setAttribute('data-ready', '');
+    show(0);
+  }
+</script>

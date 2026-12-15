@@ -14,6 +14,8 @@ team: "TODO: 개인 / 팀 / 외주 확인"
 period: "TODO: 기간"
 tags: [C#, .NET 8, React, TypeScript, Konva, Docker Compose]
 links: []
+kind: web
+color: "#2b2a27"
 order: 3
 ---
 
