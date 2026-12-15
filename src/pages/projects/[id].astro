@@ -1,0 +1,110 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import Todo from '../../components/Todo.astro';
+import { getVisibleProjects, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getVisibleProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, role, team, period, tags, links, draft } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary}>
+  <article class="container-page max-w-3xl! py-12 sm:py-16">
+    <a href="/#projects" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+      <span aria-hidden="true">←</span> 프로젝트 목록
+    </a>
+
+    {
+      draft && (
+        <p class="mt-6 rounded-lg bg-todo-bg px-4 py-3 text-sm text-todo" role="note">
+          검토 전 초안입니다. 설명·역할·공개 여부를 확인한 뒤 <code class="font-mono">src/content/projects/{project.id}.md</code>
+          에서 <code class="font-mono">draft: true</code>를 지워 주세요.
+        </p>
+      )
+    }
+
+    <header class="mt-8">
+      <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h1>
+      <p class="mt-4 text-lg leading-relaxed text-muted"><Todo value={summary} /></p>
+    </header>
+
+    <dl class="mt-8 grid gap-x-8 gap-y-4 border-y border-line py-6 text-sm sm:grid-cols-2">
+      <div>
+        <dt class="text-muted">역할</dt>
+        <dd class="mt-1 font-medium"><Todo value={role} /></dd>
+      </div>
+      <div>
+        <dt class="text-muted">기간</dt>
+        <dd class="mt-1 font-medium"><Todo value={period} /></dd>
+      </div>
+      {
+        team && (
+          <div>
+            <dt class="text-muted">형태</dt>
+            <dd class="mt-1 font-medium">
+              <Todo value={team} />
+            </dd>
+          </div>
+        )
+      }
+      {
+        links.length > 0 && (
+          <div>
+            <dt class="text-muted">링크</dt>
+            <dd class="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-medium">
+              {links.map((link) => (
+                <a href={link.href} class="text-accent underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                  <span class="sr-only"> (새 창)</span>
+                </a>
+              ))}
+            </dd>
+          </div>
+        )
+      }
+      <div class="sm:col-span-2">
+        <dt class="text-muted">기술</dt>
+        <dd class="mt-2">
+          <ul class="flex flex-wrap gap-1.5">
+            {tags.map((tag) => <li class="rounded-md border border-line px-2 py-0.5 font-mono text-xs">{tag}</li>)}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    <ProjectCover project={project} eager class="mt-8 rounded-2xl border border-line" />
+
+    <div class="prose-body mt-10">
+      <Content />
+    </div>
+
+    <nav aria-label="다른 프로젝트" class="mt-16 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+      {
+        next.id !== project.id && (
+          <a href={`/projects/${next.id}/`} class="group">
+            <span class="block text-sm text-muted">다음 프로젝트</span>
+            <span class="font-semibold group-hover:underline">{next.data.title} →</span>
+          </a>
+        )
+      }
+      <a href="/#contact" class="inline-flex justify-center rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink">
+        비슷한 작업 문의하기
+      </a>
+    </nav>
+  </article>
+</Base>

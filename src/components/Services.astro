@@ -1,0 +1,38 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { services } from '../data/sections';
+---
+
+<section aria-labelledby="services" class="container-page py-20 sm:py-28">
+  <SectionHeading index="01" title="가능한 작업" id="services">
+    화면만, 서버만 나눠 맡기지 않아도 됩니다. 필요한 부분만 골라 맡기셔도 됩니다.
+  </SectionHeading>
+
+  <ul class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+    {
+      services.map((s, i) => (
+        <li class="flex flex-col bg-surface p-6 sm:p-7">
+          <span class="font-mono text-xs text-muted" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="mt-3 text-lg font-bold tracking-tight">{s.title}</h3>
+          <p class="mt-1 text-sm text-accent">{s.lead}</p>
+          <ul class="mt-5 space-y-2 text-[0.95rem] text-muted">
+            {s.points.map((p) => (
+              <li class="flex gap-2.5">
+                <span class="mt-[0.6em] size-1 shrink-0 rounded-full bg-muted" aria-hidden="true" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+    <li class="flex flex-col justify-between gap-6 bg-sunken p-6 sm:p-7">
+      <p class="text-[0.95rem] leading-relaxed text-muted">
+        목록에 없는 작업이라도 웹·앱·서버와 관련 있다면 먼저 물어봐 주세요. 가능한지, 얼마나 걸리는지 솔직하게 답해 드립니다.
+      </p>
+      <a href="#contact" class="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">문의하기</a>
+    </li>
+  </ul>
+</section>

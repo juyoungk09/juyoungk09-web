@@ -1,0 +1,64 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Todo from './Todo.astro';
+import { site, isTodo } from '../site';
+
+const channels = [
+  { label: '이메일', value: site.email, href: `mailto:${site.email}`, display: site.email },
+  { label: '크몽', value: site.kmong, href: site.kmong, display: '크몽에서 문의하기' },
+  { label: '위시켓', value: site.wishket, href: site.wishket, display: '위시켓 프로필' },
+  { label: '숨고', value: site.soomgo, href: site.soomgo, display: '숨고 프로필' },
+  { label: 'GitHub', value: site.github, href: site.github, display: site.github.replace(/^https?:\/\//, '') },
+].filter((c) => c.value !== ''); // 빈 값은 숨기고, TODO 값은 표시해서 채우도록 함
+
+const checklist = [
+  '만들고 싶은 것을 한두 줄로',
+  '참고하는 앱이나 사이트 (있다면)',
+  '원하는 완료 시기',
+  '기획서·화면 스케치 (있다면)',
+];
+---
+
+<section aria-labelledby="contact" class="container-page py-20 sm:py-28">
+  <SectionHeading index="05" title="연락처" id="contact">
+    견적 문의는 부담 없이 보내 주세요. 정해진 것이 적어도 괜찮습니다.
+  </SectionHeading>
+
+  <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <ul class="divide-y divide-line rounded-2xl border border-line bg-surface">
+      {
+        channels.map((c) => (
+          <li class="flex flex-col gap-1 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+            <span class="text-sm text-muted">{c.label}</span>
+            {isTodo(c.value) ? (
+              <Todo value={c.value} />
+            ) : (
+              <a
+                href={c.href}
+                class="text-lg font-semibold break-all underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+                {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {c.display}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="rounded-2xl bg-ink p-6 text-bg sm:p-7">
+      <h3 class="font-bold">문의할 때 함께 보내 주시면 좋아요</h3>
+      <ul class="mt-4 space-y-2.5 text-[0.95rem] opacity-85">
+        {
+          checklist.map((item) => (
+            <li class="flex gap-2.5">
+              <span class="text-accent" aria-hidden="true">✓</span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 text-sm opacity-70">내용을 보고 가능 여부와 대략의 견적·일정을 답장으로 드립니다.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * 프로젝트 한 개 = src/content/projects/ 안의 Markdown 파일 한 개.
+ * 파일 이름이 주소가 됩니다 (예: estimeet.md → /projects/estimeet/).
+ */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: ({ image }) =>
+    z.object({
+      /** 카드와 상세 페이지 제목 */
+      title: z.string(),
+      /** 카드에 들어가는 한 줄 요약 */
+      summary: z.string(),
+      /** 내가 맡은 역할 (예: "앱·백엔드 전체 개발") */
+      role: z.string(),
+      /** 작업 형태 (예: "개인 프로젝트", "3인 팀", "외주") */
+      team: z.string().optional(),
+      /** 기간 (예: "2026.09 – 2026.10") */
+      period: z.string(),
+      /** 기술 태그 */
+      tags: z.array(z.string()).default([]),
+      /** 데모·GitHub·스토어 등 링크 */
+      links: z
+        .array(z.object({ label: z.string(), href: z.url() }))
+        .default([]),
+      /** 대표 이미지 (파일 옆에 두고 상대 경로로, 예: ./images/estimeet.png). 없으면 자리 표시가 나옵니다. */
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      /** 정렬 순서 (작을수록 앞) */
+      order: z.number().default(100),
+      /** true면 검토 전 초안. site.showDrafts가 false면 숨겨집니다. */
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects };

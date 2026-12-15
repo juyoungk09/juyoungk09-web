@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  class?: string;
+}
+const { project, eager = false, class: className = '' } = Astro.props;
+const { cover, coverAlt, title, tags } = project.data;
+---
+
+<div class:list={['relative aspect-[16/10] overflow-hidden bg-sunken', className]}>
+  {
+    cover ? (
+      <Image
+        src={cover}
+        alt={coverAlt ?? `${title} 화면`}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 34rem, 100vw"
+        loading={eager ? 'eager' : 'lazy'}
+        class="size-full object-cover"
+      />
+    ) : (
+      <div class="flex size-full flex-col justify-between p-5" role="img" aria-label={`${title} 화면 이미지 준비 중`}>
+        <div class="flex gap-1.5" aria-hidden="true">
+          <span class="size-2 rounded-full bg-line" />
+          <span class="size-2 rounded-full bg-line" />
+          <span class="size-2 rounded-full bg-line" />
+        </div>
+        <div aria-hidden="true">
+          <p class="text-2xl font-bold tracking-tight text-ink/80 sm:text-3xl">{title.split(' — ')[0]}</p>
+          <p class="mt-1 font-mono text-xs text-muted">{tags.slice(0, 3).join(' / ')}</p>
+        </div>
+        <p class="self-end font-mono text-[0.7rem] text-muted" aria-hidden="true">
+          화면 이미지 준비 중
+        </p>
+      </div>
+    )
+  }
+</div>

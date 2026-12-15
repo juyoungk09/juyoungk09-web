@@ -1,0 +1,58 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ProjectCard from './ProjectCard.astro';
+import { getVisibleProjects } from '../lib/projects';
+import { planned } from '../data/sections';
+
+const projects = await getVisibleProjects();
+---
+
+<section aria-labelledby="projects" class="border-y border-line bg-surface/50">
+  <div class="container-page py-20 sm:py-28">
+    <SectionHeading index="02" title="프로젝트" id="projects">
+      직접 만든 프로젝트입니다. 카드를 누르면 구조와 사용 기술을 자세히 볼 수 있습니다.
+    </SectionHeading>
+
+    {
+      projects.length > 0 ? (
+        <ul class="grid gap-5 md:grid-cols-2 lg:gap-6">
+          {projects.map((project) => (
+            <li class="flex">
+              <ProjectCard project={project} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="rounded-2xl border border-dashed border-line p-8 text-center text-muted">
+          프로젝트를 정리하고 있습니다.
+        </p>
+      )
+    }
+
+    <div class="mt-20">
+      <h3 id="planned" class="flex items-center gap-3 text-lg font-bold tracking-tight">
+        준비 중
+        <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted">만드는 중인 작품</span>
+      </h3>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3" aria-labelledby="planned">
+        {
+          planned.map((p) => (
+            <li class="flex flex-col rounded-2xl border border-dashed border-line p-5">
+              <p class="font-mono text-xs text-accent">{p.name}</p>
+              <p class="mt-2 font-semibold">{p.title}</p>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{p.summary}</p>
+              <p class="mt-4 font-mono text-xs text-muted">{p.tags.join(' · ')}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* 카드가 li 높이를 채우도록 */
+  li > :global(article) {
+    width: 100%;
+  }
+</style>

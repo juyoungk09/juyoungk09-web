@@ -1,0 +1,27 @@
+# HTTPS는 앞단(Cloudflare Tunnel 등)이 처리한다고 보고 8080에서 HTTP로만 엽니다.
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	# 해시가 붙은 빌드 파일은 오래 캐시
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	try_files {path} {path}/ {path}.html
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
