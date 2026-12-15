@@ -1,0 +1,423 @@
+---
+/**
+ * 홈 화면 위젯 데모 (준비 중인 Ember 위젯을 웹으로 옮긴 것).
+ * - 크기 바꾸기: 2×2 ↔ 4×2 (크기별 레이아웃)
+ * - 영역 누르기: 온도 / 부하 / 서비스마다 다른 화면으로 이동 (영역별 터치)
+ * - 새로고침: 값이 다시 들어옴 (수동 갱신)
+ * 숫자는 모두 예시 값입니다. 화면에도 "예시 데이터"라고 적어 둡니다.
+ */
+const services = [
+  { name: 'portfolio', up: true },
+  { name: 'booking', up: true },
+  { name: 'agent', up: true },
+  { name: 'bot', up: false },
+];
+---
+
+<figure class="widget-demo w-full max-w-[22.5rem]" data-widget-demo>
+  <div class="home" data-size="2x2">
+    <div class="home-grid" aria-hidden="true">
+      {Array.from({ length: 8 }, () => <span />)}
+    </div>
+
+    <div class="widget" role="group" aria-label="서버 상태 위젯 (예시 데이터)">
+      <div class="w-main">
+        <div class="w-head">
+          <span class="w-host">rock5t</span>
+          <button type="button" class="w-refresh" data-action="refresh" aria-label="새로고침">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="w-area w-temp" data-action="open" data-target="temp" data-screen="온도 상세 화면">
+          <span class="w-temp-value"><span data-temp>62</span>°</span>
+          <span class="w-label" data-temp-label>CPU 온도</span>
+        </button>
+
+        <button type="button" class="w-area w-load" data-action="open" data-target="load" data-screen="부하 그래프 화면">
+          <span class="w-load-row"><span class="w-label">부하</span><span><span data-load>34</span>%</span></span>
+          <span class="w-bar" aria-hidden="true"><span data-load-bar style="transform: scaleX(0.34)"></span></span>
+        </button>
+
+        <p class="w-time"><span data-time>12:00</span> 갱신</p>
+      </div>
+
+      <ul class="w-services" aria-label="서비스">
+        {
+          services.map((s) => (
+            <li>
+              <button
+                type="button"
+                class="w-area w-service"
+                data-action="open"
+                data-target={`service-${s.name}`}
+                data-screen={`${s.name} 서비스 상세 화면`}
+                data-service={s.name}
+                data-up={s.up ? 'true' : 'false'}
+              >
+                <span class="w-service-name">{s.name}</span>
+                <span class="w-state">{s.up ? '실행 중' : '멈춤'}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-3 flex items-center justify-between gap-3 text-[0.85rem]">
+    <div class="sizes" role="group" aria-label="위젯 크기">
+      <button type="button" data-action="size" data-size="2x2" aria-pressed="true">2×2</button>
+      <button type="button" data-action="size" data-size="4x2" aria-pressed="false">4×2</button>
+    </div>
+    <span class="text-muted">예시 데이터</span>
+  </div>
+
+  <p class="log" data-log aria-live="polite">위젯 크기를 바꾸거나 영역을 눌러 보세요.</p>
+
+  <figcaption class="mt-2 text-[0.85rem] leading-relaxed text-muted">
+    준비 중인 Ember 위젯을 웹으로 옮겨 놓은 데모입니다. 실제 앱에서는 Glance로 만들고 WorkManager로 갱신합니다.
+  </figcaption>
+</figure>
+
+<style>
+  .widget-demo {
+    --cell: 4.25rem;
+    --gap: 0.75rem;
+    --pad: 0.875rem;
+    --w-bg: var(--surface);
+    --w-press: var(--sunken);
+    --ok: var(--accent);
+    --warn: #b45309;
+    --down: #b42318;
+  }
+  :global(.dark) .widget-demo {
+    --warn: #f0a542;
+    --down: #ff7b6b;
+  }
+
+  /* 홈 화면: 런처 격자 위에 위젯이 놓입니다 */
+  .home {
+    position: relative;
+    padding: var(--pad);
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--sunken);
+  }
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(4, var(--cell));
+    grid-auto-rows: var(--cell);
+    gap: var(--gap);
+  }
+  .home-grid span {
+    border-radius: 1rem;
+    border: 1px dashed color-mix(in srgb, var(--line) 85%, var(--muted));
+    opacity: 0.6;
+  }
+
+  .widget {
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    height: calc(var(--cell) * 2 + var(--gap));
+    width: calc(var(--cell) * 2 + var(--gap));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 1.375rem;
+    background: var(--w-bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    view-transition-name: ember-widget;
+  }
+  .home[data-size='4x2'] .widget {
+    width: calc(var(--cell) * 4 + var(--gap) * 3);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .w-main {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    min-width: 0;
+    gap: 0.125rem;
+  }
+  .w-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .w-host {
+    font-family: var(--font-mono);
+  }
+  .w-refresh {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: -0.375rem -0.375rem -0.375rem 0;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .w-refresh:hover {
+    color: var(--ink);
+  }
+  .w-refresh svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .w-refresh[data-busy] svg {
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .w-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0 -0.375rem;
+    padding: 0.125rem 0.375rem;
+    width: calc(100% + 0.75rem);
+    border-radius: 0.625rem;
+    text-align: left;
+    transition: background-color 120ms;
+  }
+  .w-area:hover {
+    background: color-mix(in srgb, var(--w-press) 60%, transparent);
+  }
+  .w-area:active,
+  .w-area[data-pressed] {
+    background: var(--w-press);
+  }
+
+  .w-temp {
+    justify-content: center;
+  }
+  .w-temp-value {
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .w-label {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .widget[data-hot] .w-temp-value,
+  .widget[data-hot] [data-temp-label] {
+    color: var(--warn);
+  }
+
+  .w-load {
+    gap: 0.25rem;
+  }
+  .w-load-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .w-bar {
+    display: block;
+    width: 100%;
+    height: 0.3125rem;
+    border-radius: 999px;
+    background: var(--sunken);
+    overflow: hidden;
+  }
+  .w-bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--ink);
+    transform-origin: left center;
+    transition: transform 400ms ease;
+  }
+  .widget[data-hot] .w-bar span {
+    background: var(--warn);
+  }
+  .w-time {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 4×2에서만 보이는 서비스 목록 */
+  .w-services {
+    display: none;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-left: 0.625rem;
+    border-left: 1px solid var(--line);
+  }
+  .home[data-size='4x2'] .w-services {
+    display: flex;
+  }
+  .w-service {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .w-service-name {
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .w-state {
+    flex-shrink: 0;
+    color: var(--ok);
+  }
+  .w-service[data-up='false'] .w-state {
+    color: var(--down);
+  }
+  .w-service[data-up='false'] .w-state::before {
+    content: '■ ';
+    font-size: 0.6em;
+    vertical-align: 0.15em;
+  }
+
+  .sizes {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1875rem;
+  }
+  .sizes button {
+    padding: 0.125rem 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sizes button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .log {
+    margin-top: 0.75rem;
+    min-height: 1.75em;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .w-refresh[data-busy] svg {
+      animation: none;
+    }
+    .w-bar span,
+    .w-area {
+      transition: none;
+    }
+  }
+
+  /* 휴대폰 폭이 좁으면 칸을 조금 줄입니다 */
+  @media (width < 23rem) {
+    .widget-demo {
+      --cell: 3.75rem;
+      --gap: 0.625rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-widget-demo]');
+  if (root) {
+    const home = root.querySelector<HTMLElement>('.home')!;
+    const widget = root.querySelector<HTMLElement>('.widget')!;
+    const log = root.querySelector<HTMLElement>('[data-log]')!;
+    const temp = root.querySelector<HTMLElement>('[data-temp]')!;
+    const tempLabel = root.querySelector<HTMLElement>('[data-temp-label]')!;
+    const load = root.querySelector<HTMLElement>('[data-load]')!;
+    const loadBar = root.querySelector<HTMLElement>('[data-load-bar]')!;
+    const time = root.querySelector<HTMLElement>('[data-time]')!;
+    const refresh = root.querySelector<HTMLButtonElement>('[data-action="refresh"]')!;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const stamp = () => {
+      const d = new Date();
+      time.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    function render(t: number, l: number) {
+      temp.textContent = String(t);
+      load.textContent = String(l);
+      loadBar.style.transform = `scaleX(${l / 100})`;
+      const hot = t >= 80;
+      widget.toggleAttribute('data-hot', hot);
+      tempLabel.textContent = hot ? '쓰로틀링 중' : 'CPU 온도';
+      stamp();
+    }
+
+    function withTransition(update: () => void) {
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !reduceMotion.matches) doc.startViewTransition(update);
+      else update();
+    }
+
+    stamp();
+
+    root.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+
+      if (action === 'size') {
+        const size = button.dataset.size!;
+        if (home.dataset.size === size) return;
+        withTransition(() => {
+          home.dataset.size = size;
+          root.querySelectorAll<HTMLButtonElement>('[data-action="size"]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b.dataset.size === size)),
+          );
+        });
+        log.textContent =
+          size === '4x2' ? '4×2: 서비스 목록이 함께 보입니다.' : '2×2: 온도와 부하만 보입니다.';
+      }
+
+      if (action === 'open') {
+        button.setAttribute('data-pressed', '');
+        setTimeout(() => button.removeAttribute('data-pressed'), 180);
+        const extra = button.dataset.up === 'false' ? ' (멈춘 서비스는 다시 시작 버튼이 나옵니다)' : '';
+        log.textContent = `누른 영역에 따라 → ${button.dataset.screen}을 엽니다.${extra}`;
+      }
+
+      if (action === 'refresh') {
+        if (refresh.hasAttribute('data-busy')) return;
+        refresh.setAttribute('data-busy', '');
+        log.textContent = '서버에서 새 값을 받아오는 중…';
+        setTimeout(() => {
+          // 예시 값: 가끔 80도를 넘겨 경고 표시를 보여 줍니다.
+          const hot = Math.random() < 0.3;
+          const t = hot ? 80 + Math.floor(Math.random() * 7) : 48 + Math.floor(Math.random() * 22);
+          const l = hot ? 70 + Math.floor(Math.random() * 25) : 8 + Math.floor(Math.random() * 55);
+          render(t, l);
+          refresh.removeAttribute('data-busy');
+          log.textContent = hot
+            ? `새로고침 완료. ${t}°로 높아서 쓰로틀링 경고를 표시합니다.`
+            : `새로고침 완료. 온도 ${t}°, 부하 ${l}%.`;
+        }, 700);
+      }
+    });
+  }
+</script>
