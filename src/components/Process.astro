@@ -1,31 +1,17 @@
 ---
-import SectionHeading from './SectionHeading.astro';
+import Section from './Section.astro';
 import { process } from '../data/sections';
 ---
 
-<section aria-labelledby="process" class="border-y border-line bg-surface/50">
-  <div class="container-page py-20 sm:py-28">
-    <SectionHeading index="04" title="작업 진행 방식" id="process">
-      시작 전에 범위와 일정을 정하고, 중간에 직접 보여 드리며 진행합니다.
-    </SectionHeading>
-
-    <ol class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-5">
-      {
-        process.map((step, i) => (
-          <li class="flex gap-4 bg-surface p-5 md:flex-col md:gap-0 md:p-6">
-            <span class="font-mono text-2xl font-semibold text-accent md:text-3xl" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div class="md:mt-6">
-              <h3 class="font-bold tracking-tight">
-                <span class="sr-only">{i + 1}단계: </span>
-                {step.title}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-</section>
+<Section id="process" title="작업 진행 방식">
+  <ol class="space-y-3">
+    {
+      process.map((step, i) => (
+        <li class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2">
+          <span class="text-muted tabular-nums">{i + 1}.</span>
+          <span>{step}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Section>

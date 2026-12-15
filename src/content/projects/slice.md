@@ -7,9 +7,9 @@
 #   - 역할, 개인/팀, 기간, 링크, 대표 이미지
 # 확인이 끝나면 draft: true 줄을 지우세요.
 draft: true
-title: Slice — 필름 재단 최적화
-summary: 재단할 필름 조각을 원단 위에 배치해 버려지는 면적을 줄이는 웹 서비스 (진행 중)
-role: "TODO: 역할 확인 — 프론트엔드와 API 서버 개발"
+title: Slice
+summary: 필름 조각을 원단 위에 배치해 버려지는 면적을 줄이는 재단 계획 웹 서비스입니다. 아직 만드는 중입니다.
+role: "TODO: 역할 확인 (예: 프론트엔드와 API 서버 개발)"
 team: "TODO: 개인 / 팀 / 외주 확인"
 period: "TODO: 기간"
 tags: [C#, .NET 8, React, TypeScript, Konva, Docker Compose]
@@ -26,7 +26,7 @@ order: 3
 
 ## 구성
 
-- **API 서버**: .NET 8 (C#). API · 핵심 로직(Core) · 공용 모델(Shared) · 테스트 프로젝트로 나눈 구조.
+- **API 서버**: .NET 8 (C#). API, 핵심 로직(Core), 공용 모델(Shared), 테스트 프로젝트로 나눈 구조.
 - **프론트엔드**: React + TypeScript + Vite. 배치 결과를 Konva 캔버스로 그려 보여 주고,
   입력 폼은 react-hook-form + Zod로 검증, 서버 통신은 TanStack Query.
 - **실행**: 프론트엔드와 백엔드를 각각 Docker 이미지로 만들고 Docker Compose 한 번으로 띄웁니다.

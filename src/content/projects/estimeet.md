@@ -7,8 +7,8 @@
 # 확인이 끝나면 draft: true 줄을 지우세요.
 draft: true
 title: Estimeet
-summary: 친구들과 시간표를 공유하고, 모두가 비는 시간을 찾아 만날 시간과 할 일을 추천해 주는 앱
-role: "TODO: 역할 확인 — 앱(React Native)과 API 서버 개발"
+summary: 친구들과 시간표를 공유하고, 모두 비는 시간을 찾아 주는 앱과 API 서버입니다.
+role: "TODO: 역할 확인 (예: 앱(React Native)과 API 서버 개발)"
 team: "TODO: 개인 / 팀 확인"
 period: "TODO: 기간"
 tags: [React Native, Expo, TypeScript, NestJS, Prisma, PostgreSQL, Docker]
@@ -23,7 +23,7 @@ order: 1
 각자 시간표와 "비어 있는 시간"을 등록해 두면, 친구 여럿을 골랐을 때 **모두가 비는 시간**을 계산하고
 그 시간에 할 만한 활동을 추천해 주는 서비스입니다. 모바일 앱과 API 서버로 이루어져 있습니다.
 
-## 앱 (React Native · Expo)
+## 앱 (React Native, Expo)
 
 - 시간표를 **주간 막대형**과 **하루 원형(24시간)** 두 가지로 보여 주고, 같은 데이터를 공유합니다.
 - 빈 곳을 누르면 그 시각으로 일정 추가, 일정 끝을 끌어서 시간 조절 (15분 단위).
@@ -32,7 +32,7 @@ order: 1
 - 친구 검색·요청·수락, 친구별 태그 관리.
 - Material 3 기반 디자인 시스템, 토큰은 기기 보안 저장소(SecureStore)에 보관.
 
-## API 서버 (NestJS · Prisma · PostgreSQL)
+## API 서버 (NestJS, Prisma, PostgreSQL)
 
 - 회원·인증(JWT), 일정, 공백, 친구, 메시지, 알림 모듈로 나눈 구조.
 - **공통 공백 계산**: 참여자 전원이 공개한 빈 시간만 겹쳐서 돌려주고, 온·오프라인 조건과 기존 일정도 반영합니다.

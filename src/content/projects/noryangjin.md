@@ -8,7 +8,7 @@
 # 확인이 끝나면 draft: true 줄을 지우세요.
 draft: true
 title: 노량진의 봄
-summary: "TODO: 한 줄 소개 — Unity로 만든 멀티플레이 PC 게임"
+summary: "TODO: 한 줄 소개 (예: Unity로 만든 멀티플레이 PC 게임입니다.)"
 role: "TODO: 역할 확인"
 team: "TODO: 개인 / 팀 확인"
 period: "TODO: 기간"

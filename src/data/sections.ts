@@ -1,125 +1,96 @@
 /**
  * 페이지 섹션 문구. 문장을 고치려면 이 파일만 수정하면 됩니다.
  * (개인 정보는 src/site.ts, 프로젝트는 src/content/projects/*.md)
+ *
+ * 문체: 1인칭 존댓말, 한 문장에 한 가지 내용. 사실만 적고, 모르는 건 TODO로 남깁니다.
  */
 
+/** 가능한 작업: 이름과 설명 문장들 */
 export const services = [
   {
     title: '웹',
-    lead: '랜딩 페이지 · 관리자 페이지 · 예약 시스템',
-    points: [
-      '휴대폰에서 먼저 보기 좋은 반응형 화면',
-      '로그인이 있는 관리자 페이지 (목록, 검색, 상태 변경)',
-      '예약·주문 접수와 알림',
+    body: [
+      '가게나 회사 소개 페이지, 관리자 페이지, 예약 시스템을 만듭니다.',
+      '휴대폰 화면을 먼저 맞추고 PC 화면을 맞춥니다.',
+      '주로 React와 TypeScript를 씁니다.',
     ],
   },
   {
-    title: '안드로이드 앱 · 홈 화면 위젯',
-    lead: 'Kotlin · Jetpack Compose · Glance',
-    points: [
-      '앱 화면과 서버 API 연동',
-      '크기별 위젯 레이아웃, 영역별 터치 처리',
-      '주기적 갱신(WorkManager)과 알림',
+    title: '안드로이드 앱과 위젯',
+    body: [
+      'Kotlin으로 안드로이드 앱과 홈 화면 위젯을 만듭니다.',
+      '위젯은 크기별 화면, 영역별 터치, 주기적 갱신까지 맡습니다.',
+      'React Native(Expo)로 만든 앱도 있습니다.',
     ],
   },
   {
-    title: 'API 서버 · DB',
-    lead: 'REST API · PostgreSQL · MySQL',
-    points: [
-      '회원가입·로그인(JWT), 권한 처리',
-      'DB 설계와 마이그레이션',
-      'API 문서(Swagger) 함께 전달',
+    title: 'API 서버와 DB',
+    body: [
+      '앱과 웹이 쓰는 API 서버를 만듭니다.',
+      '로그인, 데이터 저장, 관리자 기능이 여기 들어갑니다.',
+      'DB는 PostgreSQL이나 MySQL을 쓰고, API 문서(Swagger)도 같이 드립니다.',
     ],
   },
   {
-    title: '배포 · 운영',
-    lead: 'Docker · 홈서버 · 도메인 연결',
-    points: [
-      'Docker 이미지와 Compose 구성',
-      '홈서버·클라우드 서버 배포, HTTPS 연결',
-      '자동 재시작과 백업 설정',
+    title: '배포와 운영',
+    body: [
+      '만든 서비스를 Docker 이미지로 묶어 서버에 올립니다.',
+      '도메인 연결, 자동 재시작, 백업까지 설정해 드립니다.',
+      // TODO: 이 사이트를 홈서버(Rock 5T)에 올린 뒤 "이 사이트도 제 홈서버에서 돌아갑니다." 추가
     ],
   },
   {
-    title: '자동화 · 디스코드 봇',
-    lead: '데이터 수집 · 알림 · 정기 작업',
-    points: [
-      '공식 API를 이용한 데이터 수집과 가공',
-      '조건이 맞으면 디스코드·이메일로 알림',
-      '슬래시 명령어가 있는 디스코드 봇',
+    title: '자동화와 디스코드 봇',
+    body: [
+      '정해진 시간마다 데이터를 모으는 프로그램을 만듭니다.',
+      '조건이 맞으면 디스코드나 이메일로 알림을 보냅니다.',
+      '데이터는 공식 API로 가져옵니다.',
     ],
   },
 ] as const;
 
+/** 기술: 이름과 어디에 쓰는지 */
 export const skills = {
   main: [
-    { name: 'TypeScript / JavaScript', note: '웹 프론트엔드, API 서버, React Native 앱' },
+    { name: 'TypeScript', note: '웹 화면, API 서버(NestJS), React Native 앱' },
     { name: 'Kotlin', note: '안드로이드 앱, 홈 화면 위젯' },
-    { name: 'Go', note: '가벼운 API 서버, 상주 에이전트' },
-    { name: 'Python', note: '자동화, 디스코드 봇, AI 모델 서빙' },
+    { name: 'Go', note: '작은 API 서버, 서버 상태 수집' },
+    { name: 'Python', note: '자동화, 디스코드 봇, AI 모델 서버(FastAPI)' },
   ],
   experienced: [
     { name: 'Rust', note: 'Axum 웹 서버' },
-    { name: 'C#', note: '.NET API, Unity' },
+    { name: 'C#', note: '.NET API 서버, Unity 게임' },
     { name: 'C++', note: '' },
     { name: 'Elixir', note: '' },
   ],
-  tools: [
-    'React',
-    'React Native (Expo)',
-    'Astro',
-    'Tailwind CSS',
-    'NestJS',
-    'FastAPI',
-    'Prisma',
-    'PostgreSQL',
-    'MySQL',
-    'Docker',
-    'Git',
-  ],
+  /** 자주 쓰는 도구 (한 줄로 나열) */
+  tools: ['React', 'Expo', 'Astro', 'Tailwind CSS', 'NestJS', 'FastAPI', 'Prisma', 'PostgreSQL', 'MySQL', 'Docker'],
 } as const;
 
+/** 작업 진행 방식: 실제로 일어나는 순서대로 */
 export const process = [
-  {
-    title: '요구사항 정리',
-    body: '만들고 싶은 것, 참고하는 앱·사이트, 꼭 필요한 기능을 함께 정리합니다. 기획서가 없어도 괜찮습니다.',
-  },
-  {
-    title: '견적 · 일정',
-    body: '기능 단위로 나눈 견적과 일정을 드립니다. 작업 범위, 수정 횟수, 납품물을 글로 남기고 시작합니다.',
-  },
-  {
-    title: '화면 설계 확인',
-    body: '개발 전에 주요 화면의 구성과 흐름을 먼저 보여 드리고 확인을 받습니다.',
-  },
-  {
-    title: '개발 · 중간 시연',
-    body: '진행 중에 실제로 동작하는 화면을 보여 드리고, 의견을 바로 반영합니다.',
-  },
-  {
-    title: '납품 · 수정',
-    body: '소스 코드와 실행·배포 방법을 함께 전달하고, 약속한 횟수만큼 수정합니다.',
-  },
+  '만들고 싶은 것을 메시지로 받습니다. 참고하는 앱이나 사이트가 있으면 같이 보내 주세요.',
+  '기능별로 나눈 견적과 일정을 보내 드립니다. 작업 범위, 수정 횟수, 납품물은 글로 정해 둡니다.',
+  '개발 전에 주요 화면 구성을 보여 드리고 확인을 받습니다.',
+  '개발 중간에 실제로 동작하는 화면을 보여 드립니다.',
+  '소스 코드와 실행 방법을 넘겨 드립니다. 정한 횟수만큼 수정합니다.',
 ] as const;
 
-/** 준비 중인 작품 (실제 작업이 아니라 계획입니다). */
+/** 준비 중인 작품 (실제 작업이 아니라 계획입니다) */
 export const planned = [
   {
     name: 'Ember',
-    title: '홈서버 상태 안드로이드 위젯',
-    summary: '홈서버의 온도·부하·서비스 상태를 홈 화면 위젯으로 보여 주는 앱과 이를 제공하는 API 서버.',
-    tags: ['Kotlin', 'Glance', 'Go'],
+    summary: '홈서버의 온도, 부하, 서비스 상태를 보여 주는 안드로이드 위젯과 API 서버',
+    tech: 'Kotlin, Glance, Go',
   },
   {
     name: '한칸',
-    title: '소상공인 예약 웹앱',
-    summary: '손님은 날짜와 시간을 골라 예약하고, 사장님은 관리자 페이지에서 예약과 영업시간을 관리합니다.',
-    tags: ['Next.js', 'TypeScript', 'PostgreSQL'],
+    summary: '손님은 예약하고 사장님은 예약과 영업시간을 관리하는 소상공인 예약 웹앱',
+    tech: 'Next.js, TypeScript, PostgreSQL',
   },
   {
     name: '바닥가',
-    title: '가격 알림 디스코드 봇',
-    summary: '관심 상품의 최저가를 주기적으로 확인하고, 목표가 아래로 내려가면 디스코드로 알려 줍니다.',
-    tags: ['Python', 'discord.py', 'PostgreSQL'],
+    summary: '관심 상품이 목표 가격 아래로 내려가면 알려 주는 디스코드 봇',
+    tech: 'Python, discord.py, PostgreSQL',
   },
 ] as const;

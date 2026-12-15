@@ -1,60 +1,37 @@
 ---
-import { site } from '../site';
+import { site, isTodo } from '../site';
 import Todo from './Todo.astro';
 
-const pipeline = [
-  { step: '기획', detail: '요구사항 정리, 기능 목록' },
-  { step: '화면', detail: '웹 · 안드로이드 앱 · 위젯' },
-  { step: '서버', detail: 'API, DB, 로그인' },
-  { step: '배포', detail: 'Docker, 도메인, HTTPS' },
-  { step: '운영', detail: '자동 재시작, 백업, 수정' },
-];
+const links = [
+  { label: '이메일', value: site.email, href: `mailto:${site.email}` },
+  { label: '크몽', value: site.kmong, href: site.kmong },
+  { label: 'GitHub', value: site.github, href: site.github },
+].filter((l) => !isTodo(l.value));
 ---
 
-<section aria-labelledby="hero-title" class="border-b border-line">
-  <div class="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16 lg:py-28">
-    <div>
-      <p class="mb-5 text-sm font-medium text-muted">
-        <Todo value={site.name} /> <span aria-hidden="true">·</span> {site.role}
-      </p>
-      <h1 id="hero-title" class="text-[2.15rem] leading-[1.2] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.15] lg:text-[3.5rem]">
-        {site.headline}
-      </h1>
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-        <Todo value={site.intro} />
-      </p>
-      <div class="mt-9 flex flex-wrap gap-3">
-        <a
-          href="#contact"
-          class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink transition-transform hover:-translate-y-0.5"
-        >
-          작업 문의하기
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-        </a>
-        <a
-          href="#projects"
-          class="inline-flex items-center rounded-full border border-line px-6 py-3 font-semibold transition-colors hover:border-ink"
-          >프로젝트 보기</a
-        >
-      </div>
-    </div>
+<section aria-labelledby="hero-title" class="container-page pt-14 pb-14 sm:pt-20 sm:pb-16">
+  <h1 id="hero-title" class="text-[2rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2.5rem]">
+    <Todo value={site.name} />
+  </h1>
+  <p class="mt-4 text-xl leading-snug font-medium tracking-[-0.01em] sm:text-[1.375rem]">{site.headline}</p>
+  {site.intro && <p class="mt-2 max-w-[34rem] text-muted"><Todo value={site.intro} /></p>}
 
-    <figure class="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <figcaption class="mb-4 flex items-center justify-between text-sm">
-        <span class="font-semibold">한 사람이 끝까지 맡습니다</span>
-        <span class="font-mono text-xs text-muted" aria-hidden="true">01 → 05</span>
-      </figcaption>
-      <ol class="relative space-y-3.5">
-        {
-          pipeline.map((item, i) => (
-            <li class="grid grid-cols-[2rem_4rem_1fr] items-baseline gap-2 text-sm">
-              <span class="font-mono text-xs text-accent" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span class="font-semibold">{item.step}</span>
-              <span class="text-muted">{item.detail}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </figure>
-  </div>
+  <p class="mt-7 text-[0.95rem]">
+    {
+      links.length > 0 ? (
+        links.map((l, i) => (
+          <>
+            {i > 0 && <span class="mx-2 text-line" aria-hidden="true">/</span>}
+            <a href={l.href} class="underline decoration-line hover:decoration-accent">
+              {l.label}
+            </a>
+          </>
+        ))
+      ) : (
+        <a href="#contact" class="underline decoration-line hover:decoration-accent">
+          연락처 보기
+        </a>
+      )
+    }
+  </p>
 </section>

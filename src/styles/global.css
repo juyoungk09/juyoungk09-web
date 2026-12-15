@@ -5,32 +5,28 @@
 
 /* 색 토큰: 밝은 화면 / 어두운 화면 */
 :root {
-  --bg: #f6f5f1;
+  --bg: #fdfdfc;
   --surface: #ffffff;
-  --sunken: #eeece6;
-  --ink: #15171b;
-  --muted: #565b65;
-  --line: #dedbd3;
-  --accent: #c2410c;
-  --accent-ink: #ffffff;
-  --accent-soft: #fbe6da;
-  --todo: #8a5a00;
-  --todo-bg: #fff3c4;
+  --sunken: #f3f2ef;
+  --ink: #1c1c1a;
+  --muted: #66655f;
+  --line: #e3e1dc;
+  --accent: #1d6b47;
+  --todo: #7a5200;
+  --todo-bg: #fdf1c7;
   color-scheme: light;
 }
 
 :root.dark {
-  --bg: #101113;
-  --surface: #17181b;
-  --sunken: #1d1f23;
-  --ink: #ecebe8;
-  --muted: #a3a7ae;
-  --line: #2b2d32;
-  --accent: #ff8a4c;
-  --accent-ink: #1a0d05;
-  --accent-soft: #3a2014;
-  --todo: #ffd772;
-  --todo-bg: #3b2f0b;
+  --bg: #141413;
+  --surface: #1a1a19;
+  --sunken: #20201e;
+  --ink: #e8e6e1;
+  --muted: #a09d96;
+  --line: #2e2d2a;
+  --accent: #74c79c;
+  --todo: #f2cf73;
+  --todo-bg: #3a2f10;
   color-scheme: dark;
 }
 
@@ -42,8 +38,6 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
   --color-todo: var(--todo);
   --color-todo-bg: var(--todo-bg);
   --font-sans:
@@ -62,7 +56,11 @@
       scroll-behavior: auto;
     }
   }
+  html {
+    font-size: 106.25%; /* 17px: 한글 본문이 답답하지 않은 크기 */
+  }
   body {
+    line-height: 1.75;
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -74,7 +72,14 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
   [id] {
     scroll-margin-top: 5rem;
@@ -83,7 +88,7 @@
 
 @utility container-page {
   width: 100%;
-  max-width: 70rem;
+  max-width: 60rem;
   margin-inline: auto;
   padding-inline: 1rem;
   @media (width >= 40rem) {
@@ -94,15 +99,16 @@
 /* 프로젝트 상세 본문 (Markdown) */
 .prose-body {
   line-height: 1.8;
+  max-width: 40rem;
   color: var(--ink);
 }
 .prose-body > * + * {
   margin-top: 1rem;
 }
 .prose-body h2 {
-  margin-top: 2.5rem;
-  font-size: 1.25rem;
-  font-weight: 700;
+  margin-top: 2.75rem;
+  font-size: 1.125rem;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
 .prose-body h3 {
@@ -144,7 +150,7 @@
 .prose-body pre {
   overflow-x: auto;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--sunken) !important;
 }
 .prose-body pre code {
@@ -152,6 +158,6 @@
   padding: 0;
 }
 .prose-body img {
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--line);
 }

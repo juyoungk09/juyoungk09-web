@@ -9,8 +9,8 @@
 # 확인이 끝나면 draft: true 줄을 지우세요.
 draft: true
 title: Amply
-summary: 기타 연주를 녹음·분석하고 연습곡과 연습 기록을 관리하는 웹 서비스
-role: "TODO: 역할 확인 — 프론트엔드와 API 서버 개발"
+summary: 기타 연주를 분석하고 연습곡과 연습 기록을 관리하는 웹 서비스입니다.
+role: "TODO: 역할 확인 (예: 프론트엔드와 API 서버 개발)"
 team: "TODO: 개인 / 팀 확인"
 period: "TODO: 기간"
 tags: [React, TypeScript, Web Audio API, Tailwind CSS, NestJS, Prisma, MySQL]
