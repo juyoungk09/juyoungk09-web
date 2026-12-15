@@ -1,59 +1,118 @@
 ---
-import Section from './Section.astro';
+/**
+ * 프로젝트 목록.
+ * - 대표 이미지(cover)가 있는 프로젝트는 화면을 크게 보여 줍니다.
+ * - 이미지가 없는 프로젝트는 한 줄씩 목록으로 보여 줍니다.
+ * 이미지를 추가하면 (frontmatter의 cover) 자동으로 위쪽 큰 칸으로 올라갑니다.
+ */
+import { Image } from 'astro:assets';
 import Todo from './Todo.astro';
 import { getVisibleProjects } from '../lib/projects';
 import { planned } from '../data/sections';
 
 const projects = await getVisibleProjects();
+const featured = projects.filter((p) => p.data.cover);
+const rest = projects.filter((p) => !p.data.cover);
 ---
 
-<Section id="projects" title="프로젝트">
-  {
-    projects.length > 0 ? (
-      <ul class="divide-y divide-line">
-        {projects.map((project) => {
-          const { title, summary, tags, period, draft } = project.data;
-          return (
-            <li class="group relative grid gap-1 py-5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_7.5rem] sm:gap-6">
-              <div class="min-w-0">
-                <h3 class="font-semibold">
-                  <a
-                    href={`/projects/${project.id}/`}
-                    class="underline decoration-transparent group-hover:decoration-accent after:absolute after:inset-0 after:content-['']"
-                  >
-                    {title}
-                  </a>
-                  {draft && <span class="ml-2 text-[0.8rem] font-normal text-todo">초안</span>}
-                </h3>
-                <p class="mt-0.5 text-muted">
-                  <Todo value={summary} />
-                </p>
-                <p class="mt-1.5 text-[0.85rem] text-muted">{tags.join(', ')}</p>
-              </div>
-              <p class="order-first text-[0.85rem] text-muted tabular-nums sm:order-none sm:pt-0.5 sm:text-right">
-                <Todo value={period} />
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    ) : (
-      <p class="text-muted">정리 중입니다.</p>
-    )
-  }
+<section aria-labelledby="projects" class="border-t border-line">
+  <div class="container-page py-12 md:py-16">
+    <h2 id="projects" class="text-[0.95rem] leading-7 font-semibold">프로젝트</h2>
 
-  <h3 id="planned" class="mt-14 font-semibold">준비 중</h3>
-  <ul class="mt-4 divide-y divide-line border-t border-line" aria-labelledby="planned">
     {
-      planned.map((p) => (
-        <li class="grid gap-1 py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6">
-          <span class="font-medium">{p.name}</span>
-          <span class="text-muted">
-            {p.summary}
-            <span class="mt-1 block text-[0.85rem]">{p.tech}</span>
-          </span>
-        </li>
-      ))
+      featured.length > 0 && (
+        <ul class="mt-6 space-y-14 md:mt-8 md:space-y-20">
+          {featured.map((project, i) => {
+            const { title, summary, tags, period, draft, cover, coverAlt } = project.data;
+            const href = `/projects/${project.id}/`;
+            return (
+              <li>
+                <a href={href} class="group block" aria-label={`${title} 자세히 보기`}>
+                  <Image
+                    src={cover!}
+                    alt={coverAlt ?? `${title} 화면`}
+                    widths={[640, 960, 1440]}
+                    sizes="(min-width: 960px) 57rem, 100vw"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    class="w-full border border-line transition-opacity group-hover:opacity-90"
+                  />
+                </a>
+                <div class="mt-4 grid gap-1 md:grid-cols-[9.5rem_minmax(0,1fr)_7.5rem] md:gap-10">
+                  <p class="text-[0.85rem] text-muted tabular-nums md:order-last md:pt-0.5 md:text-right">
+                    <Todo value={period} />
+                  </p>
+                  <h3 class="text-[1.0625rem] font-semibold">
+                    <a href={href} class="underline decoration-transparent hover:decoration-accent">
+                      {title}
+                    </a>
+                    {draft && <span class="ml-2 text-[0.8rem] font-normal text-todo">초안</span>}
+                  </h3>
+                  <div class="min-w-0">
+                    <p class="text-muted">
+                      <Todo value={summary} />
+                    </p>
+                    <p class="mt-1.5 text-[0.85rem] text-muted">{tags.join(', ')}</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )
     }
-  </ul>
-</Section>
+
+    <div class:list={['grid gap-5 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-10', featured.length > 0 && 'mt-16 md:mt-20']}>
+      {featured.length > 0 ? <h3 class="text-[0.9rem] leading-7 text-muted">그 밖의 작업</h3> : <div />}
+      <div class="min-w-0">
+        {
+          rest.length > 0 && (
+            <ul class="divide-y divide-line">
+              {rest.map((project) => {
+                const { title, summary, tags, period, draft } = project.data;
+                return (
+                  <li class="group relative grid gap-1 py-5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_7.5rem] sm:gap-6">
+                    <div class="min-w-0">
+                      <h4 class="font-semibold">
+                        <a
+                          href={`/projects/${project.id}/`}
+                          class="underline decoration-transparent group-hover:decoration-accent after:absolute after:inset-0 after:content-['']"
+                        >
+                          {title}
+                        </a>
+                        {draft && <span class="ml-2 text-[0.8rem] font-normal text-todo">초안</span>}
+                      </h4>
+                      <p class="mt-0.5 text-muted">
+                        <Todo value={summary} />
+                      </p>
+                      <p class="mt-1.5 text-[0.85rem] text-muted">{tags.join(', ')}</p>
+                    </div>
+                    <p class="order-first text-[0.85rem] text-muted tabular-nums sm:order-none sm:pt-0.5 sm:text-right">
+                      <Todo value={period} />
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        }
+
+        {projects.length === 0 && <p class="text-muted">정리 중입니다.</p>}
+
+        <h4 id="planned" class="mt-14 font-semibold">준비 중</h4>
+        <ul class="mt-4 divide-y divide-line border-t border-line" aria-labelledby="planned">
+          {
+            planned.map((p) => (
+              <li class="grid gap-1 py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6">
+                <span class="font-medium">{p.name}</span>
+                <span class="text-muted">
+                  {p.summary}
+                  <span class="mt-1 block text-[0.85rem]">{p.tech}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

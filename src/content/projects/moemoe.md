@@ -14,6 +14,9 @@ team: 3인 팀 (학교 프로젝트)
 period: "TODO: 기간"
 tags: [Rust, Axum, PostgreSQL, Python, FastAPI, Qwen3-VL, React, TypeScript]
 links: []
+# 화면: frontend/dist 빌드를 로컬에서 띄워 찍은 시작 화면입니다 (문서 생성 전). 생성 결과 화면으로 바꾸면 더 좋습니다.
+cover: ./images/moemoe.png
+coverAlt: MoEMoE뀽 시작 화면. 피그마 URL 입력칸과 문서 만들기 버튼, 왼쪽에 이전 문서 목록
 order: 4
 ---
 
