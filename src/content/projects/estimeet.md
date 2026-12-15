@@ -8,9 +8,9 @@
 draft: true
 title: Estimeet
 summary: 친구들과 시간표를 공유하고, 모두 비는 시간을 찾아 주는 앱과 API 서버입니다.
-role: "TODO: 역할 확인 (예: 앱(React Native)과 API 서버 개발)"
-team: "TODO: 개인 / 팀 확인"
-period: "TODO: 기간"
+role: "기획 및 시스템 전체 개발"
+team: "개인"
+period: "2주"
 tags: [React Native, Expo, TypeScript, NestJS, Prisma, PostgreSQL, Docker]
 links: []
 kind: app

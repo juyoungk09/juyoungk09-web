@@ -11,7 +11,7 @@ title: Slice
 summary: 필름 조각을 원단 위에 배치해 버려지는 면적을 줄이는 재단 계획 웹 서비스입니다. 아직 만드는 중입니다.
 role: "TODO: 역할 확인 (예: 프론트엔드와 API 서버 개발)"
 team: "TODO: 개인 / 팀 / 외주 확인"
-period: "TODO: 기간"
+period: "일주일"
 tags: [C#, .NET 8, React, TypeScript, Konva, Docker Compose]
 links: []
 kind: web

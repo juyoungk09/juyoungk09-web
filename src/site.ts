@@ -7,7 +7,7 @@
  */
 export const site = {
   /** 이름 또는 활동명 (헤더, 푸터, 페이지 제목에 쓰임) */
-  name: 'TODO: 이름',
+  name: '김주영 Juyoungk09',
 
   /** 이름이 비어 있을 때 대신 쓰는 짧은 소개 (탭 제목 등) */
   role: '웹·안드로이드 앱 개발',
@@ -19,20 +19,20 @@ export const site = {
   intro: 'API 서버를 만들고 Docker로 서버에 올리는 일도 직접 합니다.',
 
   /** 연락받을 이메일 */
-  email: 'TODO: 이메일 주소',
+  email: 'juyoungk09@gmail.com',
 
   /** GitHub 프로필 주소 (https://github.com/...) */
-  github: 'TODO: GitHub 주소',
+  github: 'https://github.com/juyoungk09',
 
   /** 크몽 서비스 또는 프로필 주소 */
-  kmong: 'TODO: 크몽 주소',
+  kmong: 'https://kmong.com/@JY09',
 
   /** 선택: 위시켓·숨고 프로필 주소. 없으면 빈 문자열로 두면 화면에 나오지 않습니다. */
   wishket: '',
   soomgo: '',
 
   /** 배포 주소 (예: https://example.com). canonical·OG 주소에 쓰입니다. */
-  url: 'TODO: 배포 주소',
+  url: 'https://juyoungk09.dev',
 
   /**
    * draft: true 인 프로젝트를 보여줄지 여부.

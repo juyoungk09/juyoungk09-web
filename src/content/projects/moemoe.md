@@ -7,16 +7,16 @@
 #   - 기간, 링크, 대표 이미지
 # 확인이 끝나면 draft: true 줄을 지우세요.
 draft: true
-title: MoEMoE뀽
+title: FGS
 summary: Figma 기획 보드를 비전-언어 모델(VLM)로 읽어 기획 문서(Markdown)로 정리해 주는 서비스입니다.
-role: "TODO: 내가 맡은 부분 (예: 백엔드 / AI 서버 / 프론트엔드)"
-team: 3인 팀 (학교 프로젝트)
-period: "TODO: 기간"
+role: 프론트엔드에서 SSE 스트리밍으로 백엔드와 연동 진행을 하였고 DGX SPARK 서버 내에서 cuda환경을 세팅해 SFT 학습을 진행
+team: 3인 팀 학교 프로젝트
+period: "일주일"
 tags: [Rust, Axum, PostgreSQL, Python, FastAPI, Qwen3-VL, React, TypeScript]
 links: []
 # 화면: frontend/dist 빌드를 로컬에서 띄워 찍은 시작 화면입니다 (문서 생성 전). 생성 결과 화면으로 바꾸면 더 좋습니다.
 cover: ./images/moemoe.png
-coverAlt: MoEMoE뀽 시작 화면. 피그마 URL 입력칸과 문서 만들기 버튼, 왼쪽에 이전 문서 목록
+coverAlt: FGS 시작 화면. 피그마 URL 입력칸과 문서 만들기 버튼, 왼쪽에 이전 문서 목록
 kind: web
 color: "#f5f5f7"
 order: 4
