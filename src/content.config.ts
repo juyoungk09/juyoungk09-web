@@ -5,9 +5,11 @@ import { z } from 'astro/zod';
 /**
  * 프로젝트 한 개 = src/content/projects/ 안의 Markdown 파일 한 개.
  * 파일 이름이 주소가 됩니다 (예: estimeet.md → /projects/estimeet/).
+ * 바로 아래 파일만 읽습니다. expired/ 같은 하위 폴더에 옮긴 파일은 내린 프로젝트로 보고 건너뜁니다.
+ * (하위 폴더 파일은 id가 "expired/amply"처럼 /가 들어가 [id] 주소로 만들 수 없어 빌드가 깨집니다.)
  */
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       /** 카드와 상세 페이지 제목 */
