@@ -6,7 +6,7 @@
 #   - 공개해도 되는지 (팀원·학교), 모델 파인튜닝 결과를 어디까지 말할지
 #   - 기간, 링크, 대표 이미지
 # 확인이 끝나면 draft: true 줄을 지우세요.
-draft: true
+
 title: FGS
 summary: Figma 기획 보드를 비전-언어 모델(VLM)로 읽어 기획 문서(Markdown)로 정리해 주는 서비스입니다.
 role: 프론트엔드에서 SSE 스트리밍으로 백엔드와 연동 진행을 하였고 DGX SPARK 서버 내에서 cuda환경을 세팅해 SFT 학습을 진행

@@ -10,9 +10,9 @@
 draft: true
 title: Amply
 summary: 기타 연주를 분석하고 연습곡과 연습 기록을 관리하는 웹 서비스입니다.
-role: "TODO: 역할 확인 (예: 프론트엔드와 API 서버 개발)"
-team: "TODO: 개인 / 팀 확인"
-period: "TODO: 기간"
+role: "전체 개발"
+team: "개인"
+period: "4주"
 tags: [React, TypeScript, Web Audio API, Tailwind CSS, NestJS, Prisma, MySQL]
 links: []
 # 화면: client/dist 빌드를 로컬에서 띄워 찍은 첫 화면입니다. 공개해도 되는지 확인하세요.
