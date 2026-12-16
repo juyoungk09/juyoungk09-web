@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://juyoungk09.dev/sitemap.xml

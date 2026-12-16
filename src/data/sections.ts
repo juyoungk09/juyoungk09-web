@@ -20,7 +20,7 @@ export const services = [
     body: [
       'Kotlin으로 안드로이드 앱과 홈 화면 위젯을 만듭니다.',
       '위젯은 크기별 화면, 영역별 터치, 주기적 갱신까지 맡습니다.',
-      'React Native(Expo)로 만든 앱도 있습니다.',
+      'React Native(Expo 사용)로 만든 앱도 있습니다.',
     ],
   },
   {

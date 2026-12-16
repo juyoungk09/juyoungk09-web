@@ -6,6 +6,7 @@ import ProjectCover from '../../components/ProjectCover.astro';
 import Todo from '../../components/Todo.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import { getVisibleProjects, type Project } from '../../lib/projects';
+import { site, isTodo } from '../../site';
 
 export async function getStaticPaths() {
   const projects = await getVisibleProjects();
@@ -31,9 +32,35 @@ const light = (() => {
 const { Content } = await render(project);
 
 const rowClass = 'grid gap-0.5 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6';
+
+// 검색 결과에 프로젝트와 사이트 안 위치(홈 › 프로젝트 이름)를 알려 주는 구조화 데이터
+const home = site.url;
+const pageUrl = `${home}/projects/${project.id}/`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': kind === 'app' ? 'SoftwareApplication' : 'CreativeWork',
+    name: title,
+    ...(isTodo(summary) ? {} : { description: summary }),
+    url: pageUrl,
+    inLanguage: 'ko-KR',
+    keywords: tags.join(', '),
+    author: { '@id': `${home}/#person` },
+    ...(kind === 'app' ? { applicationCategory: 'MobileApplication', operatingSystem: 'Android' } : {}),
+    ...(links.length ? { sameAs: links.map((l) => l.href) } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '홈', item: `${home}/` },
+      { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<Base title={title} description={summary} header={kind !== 'app'}>
+<Base title={title} description={summary} header={kind !== 'app'} type="article" noindex={draft} jsonLd={jsonLd}>
   {
     kind === 'app' && (
       <div class="app-top" data-app-top style={`background: ${color}; color: ${light ? '#1c1c1a' : '#f3f1ea'}`}>

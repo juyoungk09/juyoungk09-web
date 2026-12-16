@@ -16,7 +16,7 @@ export const site = {
   headline: '웹과 안드로이드 앱을 만듭니다.',
 
   /** 첫 화면 두 번째 문장 (한 문장만). 비워 두면 나오지 않습니다. */
-  intro: 'API 서버를 만들고 Docker로 서버에 올리는 일도 직접 합니다.',
+  intro: 'API 서버를 만들고 Docker로 서버에 올려 운영, 관리 일도 가능합니다.',
 
   /** 연락받을 이메일 */
   email: 'juyoungk09@gmail.com',
