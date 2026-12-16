@@ -84,6 +84,20 @@
   [id] {
     scroll-margin-top: 5rem;
   }
+  /* 누를 수 있는 것은 손가락 커서 (Tailwind v4 기본값은 button에 default 커서) */
+  a[href],
+  button:not(:disabled),
+  [role='button'],
+  [role='tab'],
+  summary,
+  label[for],
+  select,
+  input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset']) {
+    cursor: pointer;
+  }
+  :is(button, input, select):disabled {
+    cursor: not-allowed;
+  }
 }
 
 @utility container-page {
