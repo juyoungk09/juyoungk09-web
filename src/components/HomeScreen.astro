@@ -227,6 +227,12 @@ function isLight(hex: string) {
       padding-bottom: 2rem;
     }
   }
+  /* 화면이 내용 폭보다 넓으면 양옆 빈 곳과 내용 사이에 세로 테두리를 긋습니다 */
+  @media (width >= 70rem) {
+    .screen-inner {
+      border-inline: var(--edge-w) solid color-mix(in srgb, var(--on-wall) 14%, transparent);
+    }
+  }
   /* 스크롤을 내리면 화면 가득한 홈 화면이 둥근 화면으로 작아지며 빠져나갑니다 */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
