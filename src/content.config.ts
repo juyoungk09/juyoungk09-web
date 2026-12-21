@@ -32,9 +32,10 @@ const projects = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       /**
-       * 어디에 놓을지: app = 첫 화면 홈 화면의 앱 아이콘, web = 웹 서비스 브라우저 탭
+       * 어디에 놓을지: app = 첫 화면 홈 화면의 앱 아이콘, web = 웹 서비스 브라우저 탭,
+       * widget = 첫 화면 위젯 데모(Ember). widget은 목록에 따로 들어가지 않고 위젯 아래 링크로 열립니다.
        */
-      kind: z.enum(['app', 'web']).default('web'),
+      kind: z.enum(['app', 'web', 'widget']).default('web'),
       /** 앱 아이콘과 상세 페이지 윗부분 색 (예: "#0A0A0B") */
       color: z.string().default('#2b2a27'),
       /** 앱 아이콘 이미지 (정사각형). 없으면 이름 첫 글자로 만듭니다. */

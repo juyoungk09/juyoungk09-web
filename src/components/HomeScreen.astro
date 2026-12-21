@@ -105,7 +105,10 @@ function isLight(hex: string) {
         </button>
       </div>
 
-      <p class="widget-note">Ember 위젯 데모입니다. 숫자는 예시입니다. 영역을 누르거나 아래 손잡이로 크기를 바꿔 보세요.</p>
+      <p class="widget-note">
+        Ember 위젯 데모입니다. 숫자는 예시입니다. 영역을 누르거나 아래 손잡이로 크기를 바꿔 보세요.
+        <a href="/projects/ember/" class="widget-more">Ember 자세히 보기</a>
+      </p>
     </div>
 
     <div class="bottom">
@@ -197,6 +200,10 @@ function isLight(hex: string) {
     --ok: #1d6b47;
     --warn: #b45309;
     --down: #b42318;
+    /* 브루탈리즘: 흐림 없는 딱딱한 그림자와 굵은 테두리. 이 첫 화면에만 씁니다. */
+    --edge: #0a0f0c;
+    --edge-w: 2px;
+    --drop: 5px;
 
     position: relative;
     display: flex;
@@ -246,6 +253,8 @@ function isLight(hex: string) {
     --ok: #74c79c;
     --warn: #f0a542;
     --down: #ff7b6b;
+    /* 어두운 벽에서는 검은 그림자가 안 보여서 옅은 밝은 색으로 */
+    --edge: #3b4a42;
   }
 
   .status {
@@ -295,6 +304,15 @@ function isLight(hex: string) {
     line-height: 1.5;
     color: var(--on-wall-muted);
   }
+  .widget-more {
+    color: var(--on-wall);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--on-wall) 35%, transparent);
+    white-space: nowrap;
+  }
+  .widget-more:hover {
+    text-decoration-color: currentColor;
+  }
   /* 아래쪽: 앱 아이콘과 독 (실제 홈 화면처럼 엄지가 닿는 아래에) */
   /* 남는 높이는 위아래로 나눠, 위젯과 아이콘이 화면 가운데쯤에 모이고 독은 맨 아래에 붙습니다 */
   .launcher {
@@ -333,7 +351,7 @@ function isLight(hex: string) {
     .widget-note {
       grid-column: 5 / span 4;
       grid-row: 3;
-      padding-top: 0.5rem;
+      padding-top: calc(0.5rem + var(--drop)); /* 위젯 그림자와 겹치지 않게 */
     }
     .launcher[data-size='2x2'] .widget-note {
       grid-column: 7 / span 2;
@@ -382,7 +400,9 @@ function isLight(hex: string) {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     padding: 0.625rem 0.75rem;
-    border-radius: 1.375rem;
+    border: var(--edge-w) solid var(--edge);
+    border-radius: 0.5rem;
+    box-shadow: var(--drop) var(--drop) 0 var(--edge);
     background: var(--w-bg);
     color: var(--w-ink);
     font-size: clamp(1rem, 1.55cqi, 1.3rem);
@@ -439,7 +459,7 @@ function isLight(hex: string) {
     margin: 0 -0.375rem;
     padding: 0.125rem 0.375rem;
     width: calc(100% + 0.75rem);
-    border-radius: 0.625rem;
+    border-radius: 0.25rem;
     text-align: left;
     transition: background-color 120ms;
   }
@@ -483,16 +503,15 @@ function isLight(hex: string) {
   .w-bar {
     display: block;
     width: 100%;
-    height: 0.3125rem;
-    border-radius: 999px;
-    background: var(--w-line);
+    height: 0.5rem;
+    border: 1.5px solid var(--w-ink);
+    background: var(--w-bg);
     overflow: hidden;
   }
   .w-bar span {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: inherit;
     background: var(--w-ink);
     transform-origin: left center;
     transition: transform 400ms ease;
@@ -552,10 +571,15 @@ function isLight(hex: string) {
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: 999px;
+    border: var(--edge-w) solid var(--edge);
+    border-radius: 0.25rem;
     background: var(--on-wall);
-    color: var(--wall);
-    box-shadow: 0 0 0 3px var(--wall);
+    color: #1c1c1a;
+    box-shadow: 2px 2px 0 var(--edge);
+  }
+  .w-resize:active {
+    translate: calc(-50% + 2px) 2px;
+    box-shadow: none;
   }
   .w-resize svg {
     width: 0.875rem;
@@ -581,14 +605,26 @@ function isLight(hex: string) {
     place-items: center;
     width: min(4.25rem, 74%);
     aspect-ratio: 1;
-    border-radius: 28%;
+    border: var(--edge-w) solid var(--edge);
+    border-radius: 0.75rem;
     overflow: hidden;
     background: var(--c, #3a443e);
     color: var(--fg, #fff);
-    transition: transform 120ms ease;
+    box-shadow: 4px 4px 0 var(--edge);
+    transition:
+      translate 100ms ease,
+      box-shadow 100ms ease;
+  }
+  /* 누르면 그림자 쪽으로 눌려 들어갑니다 */
+  @media (hover: hover) {
+    .app:hover .app-icon {
+      translate: -1px -1px;
+      box-shadow: 5px 5px 0 var(--edge);
+    }
   }
   .app:active .app-icon {
-    transform: scale(0.94);
+    translate: 4px 4px;
+    box-shadow: 0 0 0 var(--edge);
   }
   .app-letter {
     font-size: 1.5rem;
@@ -602,12 +638,21 @@ function isLight(hex: string) {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* 설치 중(준비 중) 아이콘: 아직 덜 지은 것처럼 점선 테두리, 그림자 없음 */
   .installing {
-    background: #3a443e;
+    background: transparent;
     color: #c9d1cb;
+    border: var(--edge-w) dashed color-mix(in srgb, var(--on-wall) 55%, transparent);
+    box-shadow: none;
     overflow: visible;
   }
+  .app:is(:hover, :active) .installing {
+    translate: none;
+    box-shadow: none;
+    border-color: var(--on-wall);
+  }
   .install-ring {
+    display: none;
     position: absolute;
     inset: -0.3rem;
     width: calc(100% + 0.6rem);
@@ -634,8 +679,8 @@ function isLight(hex: string) {
     margin: 1.5rem auto 0;
     padding: 0.625rem 1.25rem;
     width: fit-content;
-    border-radius: 1.5rem;
-    background: #ffffff14;
+    border: var(--edge-w) solid color-mix(in srgb, var(--on-wall) 18%, transparent);
+    border-radius: 0.75rem;
   }
   .dock-item {
     display: flex;
@@ -649,9 +694,18 @@ function isLight(hex: string) {
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 28%;
+    border: var(--edge-w) solid var(--edge);
+    border-radius: 0.5rem;
     background: var(--on-wall);
-    color: var(--wall);
+    color: #1c1c1a;
+    box-shadow: 3px 3px 0 var(--edge);
+    transition:
+      translate 100ms ease,
+      box-shadow 100ms ease;
+  }
+  .dock-item:active .dock-icon {
+    translate: 3px 3px;
+    box-shadow: 0 0 0 var(--edge);
   }
   .dock-icon svg {
     width: 1.35rem;
@@ -675,7 +729,9 @@ function isLight(hex: string) {
     bottom: 8rem;
     max-width: calc(100% - 2rem);
     padding: 0.5rem 1rem;
-    border-radius: 1rem;
+    border: var(--edge-w) solid var(--edge);
+    border-radius: 0.375rem;
+    box-shadow: 4px 4px 0 var(--edge);
     background: #f3f1ea;
     color: #1c1c1a;
     font-size: 0.85rem;
@@ -707,6 +763,7 @@ function isLight(hex: string) {
     .w-bar span,
     .w-area,
     .app-icon,
+    .dock-icon,
     .toast {
       transition: none;
     }
@@ -785,7 +842,7 @@ function isLight(hex: string) {
         glyph.style.color = 'var(--fg)';
         overlay.append(glyph);
         document.body.append(overlay);
-        const from = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${r.width * 0.28}px)`;
+        const from = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 12px)`;
         overlay
           .animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], {
             duration: 420,
