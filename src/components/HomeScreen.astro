@@ -200,10 +200,9 @@ function isLight(hex: string) {
     --ok: #1d6b47;
     --warn: #b45309;
     --down: #b42318;
-    /* 브루탈리즘: 흐림 없는 딱딱한 그림자와 굵은 테두리. 이 첫 화면에만 씁니다. */
+    /* 브루탈리즘: 굵은 테두리와 덜 둥근 모서리. 이 첫 화면에만 씁니다. (그림자는 쓰지 않습니다) */
     --edge: #0a0f0c;
     --edge-w: 2px;
-    --drop: 5px;
 
     position: relative;
     display: flex;
@@ -238,9 +237,7 @@ function isLight(hex: string) {
       border: 0.625rem solid #0a0f0c;
       border-radius: 1.75rem;
       background: var(--wall);
-      box-shadow:
-        0 0 0 var(--edge-w) var(--edge),
-        8px 8px 0 var(--edge-w) var(--edge);
+      box-shadow: 0 0 0 var(--edge-w) var(--edge); /* 베젤 바깥 테두리선 */
     }
   }
   /* 스크롤을 내리면 화면 가득한 홈 화면이 둥근 화면으로 작아지며 빠져나갑니다 */
@@ -269,7 +266,7 @@ function isLight(hex: string) {
     --ok: #74c79c;
     --warn: #f0a542;
     --down: #ff7b6b;
-    /* 어두운 벽에서는 검은 그림자가 안 보여서 옅은 밝은 색으로 */
+    /* 어두운 벽에서는 검은 테두리가 안 보여서 옅은 밝은 색으로 */
     --edge: #3b4a42;
   }
 
@@ -367,7 +364,7 @@ function isLight(hex: string) {
     .widget-note {
       grid-column: 5 / span 4;
       grid-row: 3;
-      padding-top: calc(0.5rem + var(--drop)); /* 위젯 그림자와 겹치지 않게 */
+      padding-top: 0.5rem;
     }
     .launcher[data-size='2x2'] .widget-note {
       grid-column: 7 / span 2;
@@ -418,7 +415,6 @@ function isLight(hex: string) {
     padding: 0.625rem 0.75rem;
     border: var(--edge-w) solid var(--edge);
     border-radius: 0.5rem;
-    box-shadow: var(--drop) var(--drop) 0 var(--edge);
     background: var(--w-bg);
     color: var(--w-ink);
     font-size: clamp(1rem, 1.55cqi, 1.3rem);
@@ -591,11 +587,6 @@ function isLight(hex: string) {
     border-radius: 0.25rem;
     background: var(--on-wall);
     color: #1c1c1a;
-    box-shadow: 2px 2px 0 var(--edge);
-  }
-  .w-resize:active {
-    translate: calc(-50% + 2px) 2px;
-    box-shadow: none;
   }
   .w-resize svg {
     width: 0.875rem;
@@ -626,21 +617,10 @@ function isLight(hex: string) {
     overflow: hidden;
     background: var(--c, #3a443e);
     color: var(--fg, #fff);
-    box-shadow: 4px 4px 0 var(--edge);
-    transition:
-      translate 100ms ease,
-      box-shadow 100ms ease;
-  }
-  /* 누르면 그림자 쪽으로 눌려 들어갑니다 */
-  @media (hover: hover) {
-    .app:hover .app-icon {
-      translate: -1px -1px;
-      box-shadow: 5px 5px 0 var(--edge);
-    }
+    transition: transform 120ms ease;
   }
   .app:active .app-icon {
-    translate: 4px 4px;
-    box-shadow: 0 0 0 var(--edge);
+    transform: scale(0.94);
   }
   .app-letter {
     font-size: 1.5rem;
@@ -659,12 +639,9 @@ function isLight(hex: string) {
     background: transparent;
     color: #c9d1cb;
     border: var(--edge-w) dashed color-mix(in srgb, var(--on-wall) 55%, transparent);
-    box-shadow: none;
     overflow: visible;
   }
   .app:is(:hover, :active) .installing {
-    translate: none;
-    box-shadow: none;
     border-color: var(--on-wall);
   }
   .install-ring {
@@ -714,14 +691,6 @@ function isLight(hex: string) {
     border-radius: 0.5rem;
     background: var(--on-wall);
     color: #1c1c1a;
-    box-shadow: 3px 3px 0 var(--edge);
-    transition:
-      translate 100ms ease,
-      box-shadow 100ms ease;
-  }
-  .dock-item:active .dock-icon {
-    translate: 3px 3px;
-    box-shadow: 0 0 0 var(--edge);
   }
   .dock-icon svg {
     width: 1.35rem;
@@ -747,7 +716,6 @@ function isLight(hex: string) {
     padding: 0.5rem 1rem;
     border: var(--edge-w) solid var(--edge);
     border-radius: 0.375rem;
-    box-shadow: 4px 4px 0 var(--edge);
     background: #f3f1ea;
     color: #1c1c1a;
     font-size: 0.85rem;
@@ -779,7 +747,6 @@ function isLight(hex: string) {
     .w-bar span,
     .w-area,
     .app-icon,
-    .dock-icon,
     .toast {
       transition: none;
     }
