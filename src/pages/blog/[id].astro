@@ -1,6 +1,9 @@
 ---
 /**
  * 블로그 글 한 편 (/blog/글-주소/).
+ * - 맨 위: 읽은 만큼 차오르는 빛나는 진행 막대
+ * - 제목 영역 뒤에 은은한 빛
+ * - 넓은 화면: 본문 오른쪽에 따라다니는 목차 (지금 읽는 소제목이 빛납니다)
  */
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -26,6 +29,7 @@ const { post, newer, older } = Astro.props;
 const { title, description, date, updated, tags, cover, coverAlt, draft } = post.data;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
+const hasToc = toc.length >= 3;
 const minutes = readingMinutes(post.body);
 
 const pageUrl = `${site.url}/blog/${post.id}/`;
@@ -56,58 +60,111 @@ const jsonLd = [
 ---
 
 <Base title={title} description={description} type="article" noindex={draft} jsonLd={jsonLd}>
-  <article class="container-page py-10 sm:py-14">
-    <a href="/blog/" class="text-[0.9rem] text-muted underline decoration-line hover:text-ink">블로그 목록으로</a>
+  <div class="progress" aria-hidden="true"></div>
 
-    {
-      draft && (
-        <p class="mt-6 max-w-[40rem] border-l-2 border-todo bg-todo-bg px-4 py-3 text-[0.9rem] text-todo" role="note">
-          초안입니다. 개발 서버에서만 보이고 배포에는 빠집니다. 다 쓰면{' '}
-          <code class="font-mono">src/content/posts/{post.id}.md</code>에서 <code class="font-mono">draft: true</code>를
-          지워 주세요.
-        </p>
-      )
-    }
+  <header class="post-hero">
+    <div class="container-page hero-inner">
+      <a href="/blog/" class="back">
+        <span aria-hidden="true">←</span> 블로그
+      </a>
 
-    <header class="mt-8 max-w-[40rem]">
-      <h1 class="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2.125rem]">{title}</h1>
-      <p class="mt-3 text-[1.0625rem] text-muted">{description}</p>
-      <p class="mt-4 text-[0.875rem] text-muted">
+      {
+        draft && (
+          <p class="mt-6 max-w-[40rem] border-l-2 border-todo bg-todo-bg px-4 py-3 text-[0.9rem] text-todo" role="note">
+            초안입니다. 개발 서버에서만 보이고 배포에는 빠집니다. 다 쓰면{' '}
+            <code class="font-mono">src/content/posts/{post.id}.md</code>에서 <code class="font-mono">draft: true</code>를
+            지워 주세요.
+          </p>
+        )
+      }
+
+      {tags.length > 0 && <p class="tags">{tags.map((t) => `#${t}`).join(' ')}</p>}
+      <h1 class="post-title">{title}</h1>
+      <p class="post-desc">{description}</p>
+      <p class="post-meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         {
           updated && (
             <>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">·</span>
               <time datetime={updated.toISOString()}>{formatDate(updated)} 수정</time>
             </>
           )
         }
-        <span aria-hidden="true"> · </span>
-        {minutes}분 분량
+        <span aria-hidden="true">·</span>
+        <span>{minutes}분 분량</span>
       </p>
-      {tags.length > 0 && <p class="mt-2 font-mono text-[0.8rem] text-muted">{tags.map((t) => `#${t}`).join(' ')}</p>}
-    </header>
+    </div>
+  </header>
+
+  <div class:list={['container-page layout pb-16', hasToc && 'has-toc']}>
+    <article class="min-w-0">
+      {
+        cover && (
+          <Image
+            src={cover}
+            alt={coverAlt ?? ''}
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 44rem) 40rem, 100vw"
+            class="cover mb-10 w-full max-w-[40rem]"
+          />
+        )
+      }
+
+      {/* 좁은 화면에서는 본문 위에 접힌 목차 */}
+      {
+        hasToc && (
+          <details class="toc-inline">
+            <summary>목차</summary>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      <div class="prose-body">
+        <Content />
+      </div>
+
+      <nav aria-label="다른 글" class="pager">
+        {
+          older && (
+            <a href={`/blog/${older.id}/`} class="pager-card">
+              <span class="pager-label">← 이전 글</span>
+              <span class="pager-title">{older.data.title}</span>
+            </a>
+          )
+        }
+        {
+          newer && (
+            <a href={`/blog/${newer.id}/`} class="pager-card next">
+              <span class="pager-label">다음 글 →</span>
+              <span class="pager-title">{newer.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+
+      <aside class="cta">
+        <p class="cta-title">비슷한 작업이 필요하신가요?</p>
+        <p class="cta-text">만들 것과 원하는 일정을 보내 주시면 가능 여부와 견적을 답장 드립니다.</p>
+        <a href="/#contact" class="cta-link">연락하기 <span aria-hidden="true">→</span></a>
+      </aside>
+    </article>
 
     {
-      cover && (
-        <Image
-          src={cover}
-          alt={coverAlt ?? ''}
-          widths={[640, 960, 1280]}
-          sizes="(min-width: 44rem) 40rem, 100vw"
-          class="mt-8 w-full max-w-[40rem] rounded-[2px] border border-line"
-        />
-      )
-    }
-
-    {
-      toc.length >= 3 && (
-        <nav aria-label="목차" class="mt-8 max-w-[40rem] border-y border-line py-4 text-[0.95rem]">
-          <p class="text-[0.85rem] font-semibold text-muted">목차</p>
-          <ol class="mt-2 list-decimal space-y-1 pl-5 marker:text-muted">
+      hasToc && (
+        <nav aria-label="목차" class="toc-side" data-toc>
+          <p class="toc-head">목차</p>
+          <ol>
             {toc.map((h) => (
               <li>
-                <a href={`#${h.slug}`} class="underline decoration-line hover:decoration-accent">
+                <a href={`#${h.slug}`} data-slug={h.slug}>
                   {h.text}
                 </a>
               </li>
@@ -116,37 +173,322 @@ const jsonLd = [
         </nav>
       )
     }
-
-    <div class="prose-body mt-10">
-      <Content />
-    </div>
-
-    <nav aria-label="다른 글" class="mt-16 grid max-w-[40rem] gap-4 border-t border-line pt-6 text-[0.95rem] sm:grid-cols-2">
-      {
-        older && (
-          <p>
-            <span class="block text-[0.85rem] text-muted">이전 글</span>
-            <a href={`/blog/${older.id}/`} class="underline decoration-line hover:decoration-accent">
-              {older.data.title}
-            </a>
-          </p>
-        )
-      }
-      {
-        newer && (
-          <p class="sm:col-start-2 sm:text-right">
-            <span class="block text-[0.85rem] text-muted">다음 글</span>
-            <a href={`/blog/${newer.id}/`} class="underline decoration-line hover:decoration-accent">
-              {newer.data.title}
-            </a>
-          </p>
-        )
-      }
-    </nav>
-
-    <p class="mt-10 max-w-[40rem] text-[0.95rem]">
-      <span class="text-muted">비슷한 작업이 필요하면 </span>
-      <a href="/#contact" class="underline decoration-line hover:decoration-accent">연락 주세요</a>
-    </p>
-  </article>
+  </div>
 </Base>
+
+<style>
+  /* 읽은 만큼 차오르는 막대. 스크롤 연동 애니메이션을 지원하는 브라우저에서만 보입니다. */
+  .progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 60;
+        height: 2px;
+        background: var(--accent);
+        box-shadow:
+          0 0 8px color-mix(in srgb, var(--accent) 70%, transparent),
+          0 0 2px var(--accent);
+        transform-origin: left;
+        animation: read-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes read-progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  /* 제목 영역의 빛 */
+  .post-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .post-hero::before {
+    content: '';
+    position: absolute;
+    inset: -50% -10% 0;
+    z-index: -1;
+    background:
+      radial-gradient(36rem 20rem at 20% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+      radial-gradient(24rem 14rem at 90% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+  @media (width >= 48rem) {
+    .hero-inner {
+      padding-top: 2.5rem;
+      padding-bottom: 3.5rem;
+    }
+  }
+  .back {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--ink);
+  }
+  .tags {
+    margin-top: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+  .post-title {
+    margin-top: 0.5rem;
+    max-width: 44rem;
+    font-size: clamp(1.875rem, 5vw, 2.875rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .post-desc {
+    margin-top: 1rem;
+    max-width: 40rem;
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* 본문 + 목차 */
+  .layout.has-toc {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (width >= 64rem) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, 40rem) 14rem;
+      justify-content: space-between;
+    }
+  }
+  .cover {
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .toc-inline {
+    margin-bottom: 2rem;
+    max-width: 40rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    font-size: 0.95rem;
+  }
+  .toc-inline summary {
+    font-weight: 600;
+  }
+  .toc-inline ol {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: decimal;
+  }
+  .toc-inline li + li {
+    margin-top: 0.25rem;
+  }
+  .toc-inline a:hover {
+    color: var(--accent);
+  }
+  .toc-side {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    .toc-inline {
+      display: none;
+    }
+    .toc-side {
+      display: block;
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      font-size: 0.875rem;
+    }
+  }
+  .toc-head {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .toc-side ol {
+    margin-top: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+  .toc-side a {
+    position: relative;
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+    transition: color 200ms;
+  }
+  .toc-side a:hover {
+    color: var(--ink);
+  }
+  /* 지금 읽는 소제목: 왼쪽 선이 초록으로 빛납니다 */
+  .toc-side a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 80%, transparent);
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .toc-side a[aria-current='true'] {
+    color: var(--ink);
+  }
+  .toc-side a[aria-current='true']::before {
+    opacity: 1;
+  }
+
+  /* 이전·다음 글 */
+  .pager {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 4rem;
+    max-width: 40rem;
+  }
+  @media (width >= 40rem) {
+    .pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    transition:
+      border-color 200ms,
+      box-shadow 200ms;
+  }
+  .pager-card.next {
+    text-align: right;
+  }
+  @media (width >= 40rem) {
+    .pager-card.next {
+      grid-column: 2;
+    }
+  }
+  .pager-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .pager-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .pager-title {
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* 맨 아래 연락 안내: 위쪽 가장자리에 빛 */
+  .cta {
+    position: relative;
+    overflow: hidden;
+    margin-top: 2.5rem;
+    max-width: 40rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background:
+      radial-gradient(28rem 10rem at 50% -30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      var(--surface);
+  }
+  .cta-title {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .cta-text {
+    margin-top: 0.25rem;
+    font-size: 0.925rem;
+    color: var(--muted);
+  }
+  .cta-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .cta-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-side a,
+    .toc-side a::before,
+    .pager-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // 지금 화면에 보이는 소제목을 목차에서 표시합니다
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const links = new Map(
+      Array.from(toc.querySelectorAll<HTMLAnchorElement>('a[data-slug]')).map((a) => [a.dataset.slug!, a]),
+    );
+    const heads = Array.from(links.keys())
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => !!el);
+
+    const mark = (slug: string) => links.forEach((a, s) => a.setAttribute('aria-current', String(s === slug)));
+
+    const update = () => {
+      // 화면 위에서 30% 지점을 지난 마지막 소제목
+      const line = window.innerHeight * 0.3;
+      let current = heads[0]?.id ?? '';
+      for (const h of heads) {
+        if (h.getBoundingClientRect().top <= line) current = h.id;
+      }
+      mark(current);
+    };
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          update();
+          ticking = false;
+        });
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

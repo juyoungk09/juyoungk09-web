@@ -1,6 +1,10 @@
 ---
 /**
  * 블로그 글 목록 (/blog/). 글은 src/content/posts/*.md 입니다.
+ * - 맨 위: 제목 영역 (뒤에 은은한 빛과 점무늬)
+ * - 태그 버튼: 누르면 그 태그 글만 남습니다 (스크립트가 없으면 숨김)
+ * - 가장 최근 글은 크게, 나머지는 카드 격자로
+ * - 카드에 마우스를 올리면 커서 자리에 빛이 번집니다
  */
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDate, readingMinutes } from '../../lib/posts';
@@ -8,6 +12,8 @@ import { blog } from '../../data/sections';
 import { site } from '../../site';
 
 const posts = await getPosts();
+const [featured, ...rest] = posts;
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -21,64 +27,400 @@ const jsonLd = {
 ---
 
 <Base title={blog.title} description={blog.intro} noindex={posts.length === 0} jsonLd={jsonLd}>
-  <section class="container-page py-12 sm:py-16">
-    <h1 class="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2.125rem]">{blog.title}</h1>
-    <p class="mt-3 max-w-[40rem] text-[1.0625rem] text-muted">{blog.intro}</p>
-    <p class="mt-2 text-[0.85rem]">
-      <a href="/rss.xml" class="text-muted underline decoration-line hover:text-ink">RSS로 구독</a>
-    </p>
+  <section class="hero">
+    <div class="container-page hero-inner">
+      <p class="eyebrow">Blog</p>
+      <h1 class="hero-title">{blog.title}</h1>
+      <p class="hero-intro">{blog.intro}</p>
+      <p class="hero-meta">
+        <span>글 {posts.length}편</span>
+        <span aria-hidden="true">·</span>
+        <a href="/rss.xml" class="underline decoration-line hover:text-ink">RSS로 구독</a>
+      </p>
+    </div>
+  </section>
 
+  <section class="container-page pb-20" data-blog>
     {
       posts.length === 0 ? (
-        <p class="mt-12 text-muted">{blog.empty}</p>
+        <p class="mt-4 text-muted">{blog.empty}</p>
       ) : (
-        <ol class="mt-10 max-w-[44rem] border-t border-line">
-          {posts.map((post) => (
-            <li class="border-b border-line">
-              <a href={`/blog/${post.id}/`} class="entry">
-                <p class="text-[0.85rem] text-muted">
-                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                  <span aria-hidden="true"> · </span>
-                  {readingMinutes(post.body)}분
-                  {post.data.draft && <span class="ml-2 text-todo">초안</span>}
-                </p>
-                <h2 class="entry-title">{post.data.title}</h2>
-                <p class="mt-1 text-muted">{post.data.description}</p>
-                {post.data.tags.length > 0 && (
-                  <p class="mt-2 font-mono text-[0.8rem] text-muted">{post.data.tags.map((t) => `#${t}`).join(' ')}</p>
-                )}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <>
+          {tags.length > 1 && (
+            <div class="filters" role="group" aria-label="태그로 거르기" data-filters>
+              <button type="button" class="chip" data-tag="" aria-pressed="true">
+                전체
+              </button>
+              {tags.map((t) => (
+                <button type="button" class="chip" data-tag={t} aria-pressed="false">
+                  #{t}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {featured && (
+            <a href={`/blog/${featured.id}/`} class="card featured" data-card data-tags={featured.data.tags.join('|')}>
+              <span class="card-body">
+                <span class="card-meta">
+                  <span class="badge">최신 글</span>
+                  <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>
+                  <span aria-hidden="true">·</span>
+                  {readingMinutes(featured.body)}분
+                  {featured.data.draft && <span class="text-todo">초안</span>}
+                </span>
+                <span class="featured-title">{featured.data.title}</span>
+                <span class="card-desc">{featured.data.description}</span>
+                <span class="card-foot">
+                  <span class="card-tags">{featured.data.tags.map((t) => `#${t}`).join(' ')}</span>
+                  <span class="read">
+                    읽기 <span aria-hidden="true">→</span>
+                  </span>
+                </span>
+              </span>
+            </a>
+          )}
+
+          {rest.length > 0 && (
+            <ul class="grid-list">
+              {rest.map((post) => (
+                <li>
+                  <a href={`/blog/${post.id}/`} class="card" data-card data-tags={post.data.tags.join('|')}>
+                    <span class="card-body">
+                      <span class="card-meta">
+                        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                        <span aria-hidden="true">·</span>
+                        {readingMinutes(post.body)}분
+                        {post.data.draft && <span class="text-todo">초안</span>}
+                      </span>
+                      <span class="card-title">{post.data.title}</span>
+                      <span class="card-desc">{post.data.description}</span>
+                      <span class="card-tags">{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <p class="empty-filter text-muted" data-empty hidden>
+            이 태그의 글이 없습니다.
+          </p>
+        </>
       )
     }
   </section>
 </Base>
 
 <style>
-  .entry {
-    display: block;
-    padding: 1.5rem 0;
+  /* 제목 영역: 뒤쪽에 초록 빛 두 겹과, 아래로 갈수록 사라지는 점무늬 */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
   }
-  .entry-title {
-    margin-top: 0.25rem;
-    font-size: 1.25rem;
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -40% -10% 0;
+    z-index: -1;
+    background:
+      radial-gradient(40rem 22rem at 18% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(30rem 18rem at 85% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    padding-top: 4rem;
+    padding-bottom: 2.5rem;
+  }
+  @media (width >= 48rem) {
+    .hero-inner {
+      padding-top: 6rem;
+      padding-bottom: 3.5rem;
+    }
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hero-title {
+    margin-top: 0.5rem;
+    font-size: clamp(2.25rem, 7vw, 3.75rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .hero-intro {
+    margin-top: 1rem;
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+  .hero-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* 태그 버튼 */
+  .filters {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  [data-ready] .filters {
+    display: flex;
+  }
+  .chip {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: var(--surface);
+    transition:
+      color 150ms,
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .chip:hover {
+    color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  /* 카드 공통: 윗변에 빛이 닿은 듯한 선, 마우스 자리에 번지는 빛 */
+  .card {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    transition:
+      border-color 200ms,
+      translate 200ms;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      24rem circle at var(--x, 50%) var(--y, -20%),
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 300ms;
+    pointer-events: none;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 70%, transparent), transparent);
+    opacity: 0.35;
+    transition: opacity 300ms;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+      translate: 0 -2px;
+    }
+    .card:hover::before {
+      opacity: 1;
+    }
+    .card:hover::after {
+      opacity: 1;
+    }
+  }
+  .card:focus-visible {
+    outline-offset: 4px;
+  }
+  .card-body {
+    position: relative; /* 빛 위에 글씨 */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.25rem 1.375rem 1.375rem;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .badge {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .card-title {
+    font-size: 1.125rem;
     line-height: 1.4;
     font-weight: 650;
     letter-spacing: -0.01em;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color 150ms;
   }
-  .entry:hover .entry-title,
-  .entry:focus-visible .entry-title {
-    text-decoration-color: var(--accent);
+  .card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.925rem;
+    line-height: 1.65;
+    color: var(--muted);
   }
+  .card-tags {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* 최신 글: 크게 */
+  .featured .card-body {
+    gap: 0.75rem;
+    padding: 1.75rem 1.5rem 1.5rem;
+  }
+  @media (width >= 48rem) {
+    .featured .card-body {
+      padding: 2.5rem 2.5rem 2rem;
+    }
+  }
+  .featured-title {
+    max-width: 40rem;
+    font-size: clamp(1.5rem, 3.6vw, 2.25rem);
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+  .featured .card-desc {
+    max-width: 40rem;
+    font-size: 1rem;
+  }
+  .card-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+  .read {
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .read span {
+    display: inline-block;
+    transition: translate 200ms;
+  }
+  @media (hover: hover) {
+    .featured:hover .read span {
+      translate: 3px 0;
+    }
+  }
+
+  /* 나머지 글: 격자 */
+  .grid-list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  @media (width >= 40rem) {
+    .grid-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 64rem) {
+    .grid-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .grid-list li[hidden],
+  .card[hidden] {
+    display: none;
+  }
+  .empty-filter {
+    margin-top: 2rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .entry-title {
+    .card,
+    .card::before,
+    .card::after,
+    .chip,
+    .read span {
       transition: none;
     }
   }
 </style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-blog]');
+  if (root) {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-card]'));
+
+    // 카드 위 커서 자리를 CSS 변수로 넘겨 빛이 따라오게 합니다 (마우스가 있는 기기만)
+    if (window.matchMedia('(hover: hover)').matches) {
+      cards.forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--x', `${e.clientX - r.left}px`);
+          card.style.setProperty('--y', `${e.clientY - r.top}px`);
+        });
+      });
+    }
+
+    // 태그 거르기
+    const filters = root.querySelector<HTMLElement>('[data-filters]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    if (filters) {
+      root.setAttribute('data-ready', '');
+      filters.addEventListener('click', (e) => {
+        const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tag]');
+        if (!chip) return;
+        const tag = chip.dataset.tag ?? '';
+        filters.querySelectorAll('[data-tag]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let shown = 0;
+        cards.forEach((card) => {
+          const on = !tag || (card.dataset.tags ?? '').split('|').includes(tag);
+          const item = card.closest('li') ?? card;
+          item.hidden = !on;
+          if (on) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+      });
+    }
+  }
+</script>
