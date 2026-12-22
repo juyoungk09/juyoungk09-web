@@ -25,7 +25,11 @@ const description =
   Astro.props.description && !isTodo(Astro.props.description) ? Astro.props.description : defaultDescription;
 const pageTitle = title ? `${title} — ${siteName}` : siteName;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// 구조화 데이터는 여기서 미리 문자열로 만듭니다.
+// (HTML 부분 안에 정규식 /</g 를 쓰면 Astro가 "<"를 태그로 읽어 <head>가 깨집니다.)
+const ldList = (jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []).map((ld) =>
+  JSON.stringify(ld).replaceAll('<', '\\u003c'),
+);
 ---
 
 <!doctype html>
@@ -52,7 +56,7 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
+    {ldList.map((json) => <script type="application/ld+json" set:html={json} />)}
     <script is:inline>
       // 깜빡임 없이 테마 적용: 저장된 선택 → 시스템 설정 순서
       (function () {
