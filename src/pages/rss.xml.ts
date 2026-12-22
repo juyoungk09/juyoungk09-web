@@ -32,7 +32,7 @@ ${p.data.tags.map((t) => `      <category>${escape(t)}</category>`).join('\n')}
   <channel>
     <title>${escape(`${owner} ${blog.title}`)}</title>
     <link>${site.url}/blog/</link>
-    <description>${escape(blog.intro)}</description>
+    <description>${escape(blog.intro || site.headline)}</description>
     <language>ko</language>
     <atom:link href="${site.url}/rss.xml" rel="self" type="application/rss+xml" />
 ${posts[0] ? `    <lastBuildDate>${(posts[0].data.updated ?? posts[0].data.date).toUTCString()}</lastBuildDate>\n` : ''}${items}

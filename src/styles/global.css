@@ -176,6 +176,77 @@
   border: 1px solid var(--line);
 }
 
+/*
+ * 어두운 무대 위에 빛 한 줄기 (블로그 제목 영역).
+ * 밝은/어두운 테마와 상관없이 항상 어둡습니다.
+ * <section class="spotlight"><div class="container-page spotlight-inner">…</div></section>
+ */
+.spotlight {
+  --stage: #070908;
+  --lit: #f2f1ec;
+  --dim: #8b918d;
+  --beam: 186 240 210; /* 빛 색 (RGB) */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--lit);
+}
+.spotlight-inner {
+  position: relative;
+}
+/* 빛줄기: 위에서 비스듬히 떨어지며 아래로 갈수록 넓어지고 옅어집니다 */
+.spotlight-inner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -8rem;
+  left: clamp(4rem, 22%, 14rem);
+  width: 18rem;
+  height: calc(100% + 8rem);
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--beam) / 0.55) 0%,
+    rgb(var(--beam) / 0.22) 45%,
+    rgb(var(--beam) / 0.06) 80%,
+    transparent 100%
+  );
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  transform: rotate(18deg);
+  transform-origin: top center;
+  filter: blur(14px);
+  pointer-events: none;
+}
+/* 빛이 닿은 바닥 */
+.spotlight-inner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -4rem;
+  bottom: -3rem;
+  width: 34rem;
+  height: 9rem;
+  background: radial-gradient(closest-side, rgb(var(--beam) / 0.22), transparent);
+  filter: blur(8px);
+  pointer-events: none;
+}
+.spotlight :where(h1) {
+  text-shadow: 0 0 32px rgb(var(--beam) / 0.28);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spotlight-inner::before {
+    animation: beam-breathe 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes beam-breathe {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* 앱을 열 때 화면 전체로 커지는 판 */
 .app-launch {
   position: fixed;

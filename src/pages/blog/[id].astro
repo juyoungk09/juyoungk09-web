@@ -62,8 +62,8 @@ const jsonLd = [
 <Base title={title} description={description} type="article" noindex={draft} jsonLd={jsonLd}>
   <div class="progress" aria-hidden="true"></div>
 
-  <header class="post-hero">
-    <div class="container-page hero-inner">
+  <header class="spotlight post-hero">
+    <div class="container-page spotlight-inner hero-inner">
       <a href="/blog/" class="back">
         <span aria-hidden="true">←</span> 블로그
       </a>
@@ -92,7 +92,7 @@ const jsonLd = [
           )
         }
         <span aria-hidden="true">·</span>
-        <span>{minutes}분 분량</span>
+        <span>{minutes}분</span>
       </p>
     </div>
   </header>
@@ -150,11 +150,9 @@ const jsonLd = [
         }
       </nav>
 
-      <aside class="cta">
-        <p class="cta-title">비슷한 작업이 필요하신가요?</p>
-        <p class="cta-text">만들 것과 원하는 일정을 보내 주시면 가능 여부와 견적을 답장 드립니다.</p>
-        <a href="/#contact" class="cta-link">연락하기 <span aria-hidden="true">→</span></a>
-      </aside>
+      <p class="contact">
+        <a href="/#contact">연락처 <span aria-hidden="true">→</span></a>
+      </p>
     </article>
 
     {
@@ -208,46 +206,32 @@ const jsonLd = [
     }
   }
 
-  /* 제목 영역의 빛 */
+  /* 제목 영역: 어두운 무대에 빛 한 줄기 (global.css의 .spotlight) */
   .post-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     margin-bottom: 2.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .post-hero::before {
-    content: '';
-    position: absolute;
-    inset: -50% -10% 0;
-    z-index: -1;
-    background:
-      radial-gradient(36rem 20rem at 20% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-      radial-gradient(24rem 14rem at 90% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%);
-    pointer-events: none;
   }
   .hero-inner {
     padding-top: 2rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 3rem;
   }
   @media (width >= 48rem) {
     .hero-inner {
       padding-top: 2.5rem;
-      padding-bottom: 3.5rem;
+      padding-bottom: 4.5rem;
     }
   }
   .back {
     font-size: 0.9rem;
-    color: var(--muted);
+    color: var(--dim);
   }
   .back:hover {
-    color: var(--ink);
+    color: var(--lit);
   }
   .tags {
-    margin-top: 2.5rem;
+    margin-top: 4rem;
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--accent);
+    color: rgb(var(--beam));
   }
   .post-title {
     margin-top: 0.5rem;
@@ -261,15 +245,16 @@ const jsonLd = [
     margin-top: 1rem;
     max-width: 40rem;
     font-size: 1.0625rem;
-    color: var(--muted);
+    color: var(--dim);
   }
   .post-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1.25rem;
-    font-size: 0.85rem;
-    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--dim);
   }
 
   /* 본문 + 목차 */
@@ -413,36 +398,15 @@ const jsonLd = [
     line-height: 1.45;
   }
 
-  /* 맨 아래 연락 안내: 위쪽 가장자리에 빛 */
-  .cta {
-    position: relative;
-    overflow: hidden;
-    margin-top: 2.5rem;
-    max-width: 40rem;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    background:
-      radial-gradient(28rem 10rem at 50% -30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-      var(--surface);
+  .contact {
+    margin-top: 2rem;
+    font-size: 0.9rem;
   }
-  .cta-title {
-    font-weight: 700;
-    font-size: 1.0625rem;
-  }
-  .cta-text {
-    margin-top: 0.25rem;
-    font-size: 0.925rem;
+  .contact a {
     color: var(--muted);
   }
-  .cta-link {
-    display: inline-block;
-    margin-top: 0.75rem;
-    font-weight: 600;
+  .contact a:hover {
     color: var(--accent);
-  }
-  .cta-link:hover {
-    text-decoration: underline;
   }
 
   @media (prefers-reduced-motion: reduce) {
