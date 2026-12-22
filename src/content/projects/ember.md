@@ -4,12 +4,11 @@
 #   - 실제로 만든 기능만 "들어가는 것"에 남기고, 나머지는 "계획"으로 옮기세요.
 #   - 기간, 링크(GitHub), 위젯 실제 화면(cover)
 # 확인이 끝나면 draft: true 줄을 지우세요.
-draft: true
 title: Ember
 summary: 홈서버의 CPU 온도, 부하, 서비스 상태를 휴대폰 홈 화면에서 바로 보는 안드로이드 위젯과 API 서버입니다. 지금 만들고 있습니다.
 role: 기획, 안드로이드 위젯, API 서버, 서버 배포 (1인)
 team: 개인 프로젝트
-period: "TODO: 기간"
+period: "3일"
 tags: [Kotlin, Jetpack Glance, WorkManager, Go, Docker]
 links: []
 kind: widget
