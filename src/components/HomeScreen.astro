@@ -14,8 +14,11 @@ import ThemeToggle from './ThemeToggle.astro';
 import { site, isTodo } from '../site';
 import { getVisibleProjects } from '../lib/projects';
 import { planned } from '../data/sections';
+import { getPosts } from '../lib/posts';
 
 const apps = (await getVisibleProjects()).filter((p) => p.data.kind === 'app');
+// 블로그 앱 아이콘: 글이 하나라도 있을 때만
+const hasPosts = (await getPosts()).length > 0;
 const installing = planned.filter((p) => p.place === 'home');
 
 const services = [
@@ -131,6 +134,21 @@ function isLight(hex: string) {
                 </li>
               );
             })
+          }
+          {
+            hasPosts && (
+              <li>
+                <a class="app" href="/blog/">
+                  <span class="app-icon" style="--c: #f3f1ea; --fg: #1c1c1a">
+                    <svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                      <path d="m13.5 6.5 4 4" />
+                    </svg>
+                  </span>
+                  <span class="app-label">블로그</span>
+                </a>
+              </li>
+            )
           }
           {
             installing.map((p) => (
@@ -625,6 +643,10 @@ function isLight(hex: string) {
   .app-letter {
     font-size: 1.5rem;
     font-weight: 700;
+  }
+  .app-glyph {
+    width: 44%;
+    height: 44%;
   }
   .app-label {
     max-width: 100%;

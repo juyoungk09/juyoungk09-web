@@ -1,10 +1,14 @@
 ---
 import { site, isTodo } from '../site';
 import ThemeToggle from './ThemeToggle.astro';
+import { getPosts } from '../lib/posts';
 
+// 블로그 메뉴는 글이 하나라도 있을 때만 보입니다 (빈 목록 페이지로 보내지 않게).
+const hasPosts = (await getPosts()).length > 0;
 const nav = [
   { href: '/', label: '앱' },
   { href: '/#web-title', label: '웹' },
+  ...(hasPosts ? [{ href: '/blog/', label: '블로그' }] : []),
   { href: '/#contact', label: '연락처' },
 ];
 const brand = isTodo(site.name) ? site.role : site.name;

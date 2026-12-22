@@ -100,3 +100,10 @@ export const planned = [
     tech: 'Python, discord.py, PostgreSQL',
   },
 ] as const;
+
+/** 블로그 목록 페이지 문구 (TODO: 내 말투로 고치세요) */
+export const blog = {
+  title: '블로그',
+  intro: '만들면서 막혔던 문제와 풀어 낸 방법을 적습니다.',
+  empty: '첫 글을 준비하고 있습니다.',
+} as const;

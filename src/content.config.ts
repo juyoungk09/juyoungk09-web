@@ -47,4 +47,30 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { projects };
+/**
+ * 블로그 글 하나 = src/content/posts/ 안의 Markdown 파일 하나.
+ * 파일 이름이 주소가 됩니다 (예: docker-on-rock5t.md → /blog/docker-on-rock5t/).
+ */
+const posts = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/posts' }),
+  schema: ({ image }) =>
+    z.object({
+      /** 글 제목 */
+      title: z.string(),
+      /** 목록과 검색 결과에 나오는 한두 문장 요약 */
+      description: z.string(),
+      /** 처음 올린 날 (예: 2026-12-22) */
+      date: z.coerce.date(),
+      /** 크게 고친 날. 있으면 "수정"으로 표시하고 검색엔진에도 알립니다. */
+      updated: z.coerce.date().optional(),
+      /** 태그 */
+      tags: z.array(z.string()).default([]),
+      /** 대표 이미지 (파일 옆에 두고 상대 경로로) */
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      /** true면 초안. 개발 서버(pnpm dev)에서만 보이고 배포에는 빠집니다. */
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects, posts };
