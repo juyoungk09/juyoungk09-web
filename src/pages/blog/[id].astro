@@ -10,6 +10,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDate, readingMinutes, type Post } from '../../lib/posts';
 import { site } from '../../site';
+import { blogHref, blogUrl, siteHref } from '../../lib/links';
 
 export async function getStaticPaths() {
   const posts = await getPosts(); // 최신순
@@ -32,7 +33,7 @@ const toc = headings.filter((h) => h.depth === 2);
 const hasToc = toc.length >= 3;
 const minutes = readingMinutes(post.body);
 
-const pageUrl = `${site.url}/blog/${post.id}/`;
+const pageUrl = blogUrl(`/${post.id}/`);
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -52,19 +53,19 @@ const jsonLd = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: `${site.url}/` },
-      { '@type': 'ListItem', position: 2, name: '블로그', item: `${site.url}/blog/` },
+      { '@type': 'ListItem', position: 2, name: '블로그', item: blogUrl('/') },
       { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
     ],
   },
 ];
 ---
 
-<Base title={title} description={description} type="article" noindex={draft} jsonLd={jsonLd}>
+<Base title={title} description={description} type="article" noindex={draft} jsonLd={jsonLd} canonical={pageUrl}>
   <div class="progress" aria-hidden="true"></div>
 
   <header class="spotlight post-hero">
     <div class="container-page spotlight-inner hero-inner">
-      <a href="/blog/" class="back">
+      <a href={blogHref('/')} class="back">
         <span aria-hidden="true">←</span> 블로그
       </a>
 
@@ -134,7 +135,7 @@ const jsonLd = [
       <nav aria-label="다른 글" class="pager">
         {
           older && (
-            <a href={`/blog/${older.id}/`} class="pager-card">
+            <a href={blogHref(`/${older.id}/`)} class="pager-card">
               <span class="pager-label">← 이전 글</span>
               <span class="pager-title">{older.data.title}</span>
             </a>
@@ -142,7 +143,7 @@ const jsonLd = [
         }
         {
           newer && (
-            <a href={`/blog/${newer.id}/`} class="pager-card next">
+            <a href={blogHref(`/${newer.id}/`)} class="pager-card next">
               <span class="pager-label">다음 글 →</span>
               <span class="pager-title">{newer.data.title}</span>
             </a>
@@ -151,7 +152,7 @@ const jsonLd = [
       </nav>
 
       <p class="contact">
-        <a href="/#contact">연락처 <span aria-hidden="true">→</span></a>
+        <a href={siteHref('/#contact')}>연락처 <span aria-hidden="true">→</span></a>
       </p>
     </article>
 
@@ -373,9 +374,7 @@ const jsonLd = [
     border: 1px solid var(--line);
     border-radius: 0.875rem;
     background: var(--surface);
-    transition:
-      border-color 200ms,
-      box-shadow 200ms;
+    transition: border-color 150ms;
   }
   .pager-card.next {
     text-align: right;
@@ -386,8 +385,7 @@ const jsonLd = [
     }
   }
   .pager-card:hover {
-    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+    border-color: var(--ink);
   }
   .pager-label {
     font-size: 0.8rem;

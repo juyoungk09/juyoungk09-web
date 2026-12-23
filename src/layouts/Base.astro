@@ -15,6 +15,8 @@ interface Props {
   noindex?: boolean;
   /** 페이지별 구조화 데이터 (JSON-LD). 여러 개면 배열로. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** 대표 주소를 직접 정할 때 (블로그는 서브도메인 주소) */
+  canonical?: string;
 }
 
 const siteName = isTodo(site.name) ? site.role : `${site.name} · ${site.role}`;
@@ -24,7 +26,7 @@ const { title, header = true, type = 'website', noindex = false, jsonLd } = Astr
 const description =
   Astro.props.description && !isTodo(Astro.props.description) ? Astro.props.description : defaultDescription;
 const pageTitle = title ? `${title} — ${siteName}` : siteName;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const canonical = Astro.props.canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined);
 // 구조화 데이터는 여기서 미리 문자열로 만듭니다.
 // (HTML 부분 안에 정규식 /</g 를 쓰면 Astro가 "<"를 태그로 읽어 <head>가 깨집니다.)
 const ldList = (jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []).map((ld) =>

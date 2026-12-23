@@ -1,12 +1,149 @@
 ---
+/**
+ * 푸터: 이름, 메뉴, 연락처, 기타 링크, 마지막 빌드 날짜.
+ * 문장은 넣지 않고 이름표와 링크만 둡니다. 빈 값(TODO 포함)은 나오지 않습니다.
+ */
 import { site, isTodo } from '../site';
+import { getPosts } from '../lib/posts';
+import { siteHref, blogHref } from '../lib/links';
 
-const year = new Date().getFullYear();
 const name = isTodo(site.name) ? site.role : site.name;
+const hasPosts = (await getPosts()).length > 0;
+const built = new Date();
+const builtLabel = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Seoul',
+})
+  .format(built)
+  .replace(/\.\s?/g, '.')
+  .replace(/\.$/, '');
+
+// 블로그 서브도메인에서도 맞게 열리도록 서로 오가는 링크는 links.ts로 만듭니다
+const pages = [
+  { href: siteHref('/'), label: '앱' },
+  { href: siteHref('/#web-title'), label: '웹' },
+  ...(hasPosts ? [{ href: blogHref('/'), label: '블로그' }] : []),
+  { href: siteHref('/#contact'), label: '연락처' },
+];
+const contacts = [
+  { label: '메일', value: site.email, href: `mailto:${site.email}` },
+  { label: 'GitHub', value: site.github, href: site.github },
+  { label: '크몽', value: site.kmong, href: site.kmong },
+  { label: '위시켓', value: site.wishket, href: site.wishket },
+  { label: '숨고', value: site.soomgo, href: site.soomgo },
+].filter((c) => !isTodo(c.value));
+const etc = [
+  ...(hasPosts ? [{ href: '/rss.xml', label: 'RSS' }] : []),
+  { href: siteHref('/sitemap.xml'), label: '사이트맵' },
+];
 ---
 
-<footer class="border-t border-line">
-  <div class="container-page py-8 text-[0.85rem] text-muted">
-    <p>© {year} {name}</p>
+<footer class="site-footer">
+  <div class="container-page inner">
+    <div class="id">
+      <p class="name">{name}</p>
+      <p class="role">{site.role}</p>
+    </div>
+
+    <nav aria-label="푸터 메뉴" class="cols">
+      <div>
+        <p class="col-head">페이지</p>
+        <ul>
+          {pages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="col-head">연락</p>
+        <ul>
+          {
+            contacts.map((c) => (
+              <li>
+                <a href={c.href} {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  {c.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <p class="col-head">기타</p>
+        <ul>
+          {etc.map((e) => <li><a href={e.href}>{e.label}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container-page base">
+    <p>© {built.getFullYear()} {name}</p>
+    <p>
+      빌드 <time datetime={built.toISOString()}>{builtLabel}</time>
+    </p>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+  }
+  .inner {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 3rem;
+    padding-bottom: 2.5rem;
+  }
+  @media (width >= 48rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4rem;
+    }
+  }
+  .name {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .role {
+    margin-top: 0.25rem;
+    color: var(--muted);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    gap: 2rem;
+  }
+  @media (width >= 48rem) {
+    .cols {
+      gap: 4rem;
+    }
+  }
+  .col-head {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .cols ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .cols a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px dashed var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

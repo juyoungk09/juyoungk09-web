@@ -6,6 +6,7 @@ import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
 import { blog } from '../data/sections';
 import { site, isTodo } from '../site';
+import { blogUrl } from '../lib/links';
 
 const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -15,7 +16,7 @@ export const GET: APIRoute = async () => {
   const owner = isTodo(site.name) ? site.role : site.name;
   const items = posts
     .map((p) => {
-      const url = `${site.url}/blog/${p.id}/`;
+      const url = blogUrl(`/${p.id}/`);
       return `    <item>
       <title>${escape(p.data.title)}</title>
       <link>${url}</link>
@@ -31,10 +32,10 @@ ${p.data.tags.map((t) => `      <category>${escape(t)}</category>`).join('\n')}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escape(`${owner} ${blog.title}`)}</title>
-    <link>${site.url}/blog/</link>
+    <link>${blogUrl('/')}</link>
     <description>${escape(blog.intro || site.headline)}</description>
     <language>ko</language>
-    <atom:link href="${site.url}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${blogUrl('/rss.xml')}" rel="self" type="application/rss+xml" />
 ${posts[0] ? `    <lastBuildDate>${(posts[0].data.updated ?? posts[0].data.date).toUTCString()}</lastBuildDate>\n` : ''}${items}
   </channel>
 </rss>

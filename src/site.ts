@@ -34,6 +34,9 @@ export const site = {
   /** 배포 주소 (예: https://example.com). canonical·OG 주소에 쓰입니다. */
   url: 'https://juyoungk09.dev',
 
+  /** 블로그 주소 (서브도메인). 블로그 글의 canonical·RSS·사이트맵에 쓰입니다. */
+  blogUrl: 'https://blog.juyoungk09.dev',
+
   /**
    * draft: true 인 프로젝트를 보여줄지 여부.
    * 지금은 검토용으로 켜 두었습니다(카드에 "검토 전 초안" 표시가 붙습니다).

@@ -4,12 +4,12 @@
  * - 맨 위: 어두운 무대에 빛 한 줄기 (global.css의 .spotlight)
  * - 태그 버튼: 누르면 그 태그 글만 남습니다 (태그가 2개 이상일 때)
  * - 가장 최근 글은 크게, 나머지는 카드 격자로
- * - 카드에 마우스를 올리면 커서 자리에 빛이 번집니다
  */
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDate, readingMinutes } from '../../lib/posts';
 import { blog } from '../../data/sections';
 import { site } from '../../site';
+import { blogHref, blogUrl } from '../../lib/links';
 
 const posts = await getPosts();
 const [featured, ...rest] = posts;
@@ -20,13 +20,13 @@ const jsonLd = {
   '@type': 'Blog',
   name: blog.title,
   ...(blog.intro ? { description: blog.intro } : {}),
-  url: `${site.url}/blog/`,
+  url: blogUrl('/'),
   inLanguage: 'ko-KR',
   author: { '@id': `${site.url}/#person` },
 };
 ---
 
-<Base title={blog.title} description={blog.intro} noindex={posts.length === 0} jsonLd={jsonLd}>
+<Base title={blog.title} description={blog.intro} noindex={posts.length === 0} jsonLd={jsonLd} canonical={blogUrl('/')}>
   <section class="spotlight">
     <div class="container-page spotlight-inner hero-inner">
       <h1 class="hero-title">{blog.title}</h1>
@@ -59,7 +59,7 @@ const jsonLd = {
           )}
 
           {featured && (
-            <a href={`/blog/${featured.id}/`} class="card featured" data-card data-tags={featured.data.tags.join('|')}>
+            <a href={blogHref(`/${featured.id}/`)} class="card featured" data-card data-tags={featured.data.tags.join('|')}>
               <span class="card-body">
                 <span class="card-meta">
                   <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>
@@ -78,7 +78,7 @@ const jsonLd = {
             <ul class="grid-list">
               {rest.map((post) => (
                 <li>
-                  <a href={`/blog/${post.id}/`} class="card" data-card data-tags={post.data.tags.join('|')}>
+                  <a href={blogHref(`/${post.id}/`)} class="card" data-card data-tags={post.data.tags.join('|')}>
                     <span class="card-body">
                       <span class="card-meta">
                         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
@@ -162,57 +162,24 @@ const jsonLd = {
     color: var(--ink);
   }
   .chip[aria-pressed='true'] {
-    color: var(--accent);
-    border-color: var(--accent);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--bg);
+    border-color: var(--ink);
+    background: var(--ink);
   }
 
-  /* 카드: 마우스 자리에 빛이 번지고, 윗변이 빛을 받습니다 */
+  /* 카드: 올리면 테두리만 진해집니다 (빛 효과 없음) */
   .card {
     position: relative;
     display: block;
     height: 100%;
-    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 1rem;
     background: var(--surface);
-    transition:
-      border-color 200ms,
-      box-shadow 200ms;
-  }
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      20rem circle at var(--x, 50%) var(--y, -20%),
-      color-mix(in srgb, var(--accent) 26%, transparent),
-      transparent 60%
-    );
-    opacity: 0;
-    transition: opacity 250ms;
-    pointer-events: none;
-  }
-  .card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 8%;
-    right: 8%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 250ms;
-    pointer-events: none;
+    transition: border-color 150ms;
   }
   @media (hover: hover) {
     .card:hover {
-      border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-      box-shadow: 0 0 32px -12px color-mix(in srgb, var(--accent) 60%, transparent);
-    }
-    .card:hover::before,
-    .card:hover::after {
-      opacity: 1;
+      border-color: var(--ink);
     }
   }
   .card:focus-visible {
@@ -304,8 +271,6 @@ const jsonLd = {
 
   @media (prefers-reduced-motion: reduce) {
     .card,
-    .card::before,
-    .card::after,
     .chip {
       transition: none;
     }
@@ -316,17 +281,6 @@ const jsonLd = {
   const root = document.querySelector<HTMLElement>('[data-blog]');
   if (root) {
     const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-card]'));
-
-    // 카드 위 커서 자리를 CSS 변수로 넘겨 빛이 따라오게 합니다 (마우스가 있는 기기만)
-    if (window.matchMedia('(hover: hover)').matches) {
-      cards.forEach((card) => {
-        card.addEventListener('pointermove', (e) => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--x', `${e.clientX - r.left}px`);
-          card.style.setProperty('--y', `${e.clientY - r.top}px`);
-        });
-      });
-    }
 
     // 태그 거르기
     const filters = root.querySelector<HTMLElement>('[data-filters]');
