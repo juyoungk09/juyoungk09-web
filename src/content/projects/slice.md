@@ -15,6 +15,8 @@ tags: [C#, .NET 8, React, TypeScript, Konva, Docker Compose]
 links: []
 kind: web
 color: "#2b2a27"
+cover: ./images/slice-plan.png
+coverAlt: 조각 목록과 필름 재단 배치도
 order: 3
 ---
 
